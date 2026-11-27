@@ -12,8 +12,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserOptionalPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import GetListProductServiceDep
-from src.api.modules.inventory.dto import ReadProductSummaryDTO
+from src.api.modules.inventory.dependencies.products import GetListServiceDep
+from src.api.modules.inventory.dto.products import ProductBasicDTO
 from src.api.modules.inventory.models import Product
 from src.api.settings.parameters import api_parameters
 
@@ -36,7 +36,7 @@ require_admin = UserOptionalPermissionChecker(
     responses={
         status.HTTP_200_OK: {
             "description": "**(OK)** Lista de productos obtenida exitosamente.",
-            "model": Response[PaginatedData[ReadProductSummaryDTO]],
+            "model": Response[PaginatedData[ProductBasicDTO]],
             "content": {
                 "application/json": {
                     "examples": {
@@ -105,7 +105,7 @@ require_admin = UserOptionalPermissionChecker(
 )
 async def get_list_products(
     user: Annotated[User | None, Depends(require_admin)],
-    service: GetListProductServiceDep,
+    service: GetListServiceDep,
     offset: int = Query(
         title="Registros a omitir",
         description=PAGINATION_OFFSET_DESCRIPTION,
@@ -117,7 +117,7 @@ async def get_list_products(
         le=api_parameters.pagination_limit,
         ge=1,
     ),
-) -> Response[PaginatedData[ReadProductSummaryDTO]]:
+) -> Response[PaginatedData[ProductBasicDTO]]:
     """
     Permite consultar el listado de productos almacenados con soporte para paginación y
     ordenamiento cronológico descendente. La información y los filtros aplicados se adaptan

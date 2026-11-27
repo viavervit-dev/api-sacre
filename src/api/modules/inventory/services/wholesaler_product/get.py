@@ -3,11 +3,11 @@ from uuid import UUID
 from src.api.common.exceptions import ResourceNotFound
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.repositories.interfaces import IUserRepository
-from src.api.modules.inventory.dto import ReadWholesalerProductSummaryDTO
+from src.api.modules.inventory.dto.wholesaler_product import WholesalerProductBasicDTO
 from src.api.modules.inventory.repositories.interfaces import IWholesalerProductRepository
 
 
-class GetProductsWholesalerService:
+class GetService:
     """Servicio encargado de la consulta y serialización para productos de un mayorista."""
 
     def __init__(
@@ -23,7 +23,7 @@ class GetProductsWholesalerService:
         wholesaler_id: UUID,
         offset: int,
         limit: int,
-    ) -> tuple[list[ReadWholesalerProductSummaryDTO], int]:
+    ) -> tuple[list[WholesalerProductBasicDTO], int]:
         """
         Obtiene una lista paginada de los productos de un cliente mayorista.
 
@@ -53,7 +53,7 @@ class GetProductsWholesalerService:
         result = []
 
         for product in products:
-            dto = ReadWholesalerProductSummaryDTO.model_construct(**product.to_dict())
+            dto = WholesalerProductBasicDTO.model_construct(**product.to_dict())
             result.append(dto)
 
         return result, total_items

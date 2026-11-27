@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from src.api.common.exceptions import DTOValidationErrorMessages
 from src.api.modules.countries.dto import ReadLocationEcuadorDTO
-from src.api.modules.inventory.constants import ProductEntity
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
 from src.api.modules.orders.constants.purchase import (
     ORDER_CONSTANTS,
     OrderDescription,
@@ -77,10 +77,10 @@ class ProductDataDTO(BaseModel):
         },
     )
     tax_amount: Decimal = Field(
-        gt=ProductEntity.TAX_AMOUNT_MIN_VALUE.value,
-        le=ProductEntity.TAX_AMOUNT_MAX_VALUE.value,
-        max_digits=ProductEntity.TAX_AMOUNT_MAX_DIGITS.value,
-        decimal_places=ProductEntity.TAX_AMOUNT_DECIMAL_PLACES.value,
+        gt=PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MIN_VALUE,
+        le=PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_VALUE,
+        max_digits=PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_DIGITS,
+        decimal_places=PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_DECIMAL_PLACES,
         description=ORDER_CONSTANTS.Docs.TAX_AMOUNT_PRODUCT_DESCRIPTION,
         examples=[Decimal("10.50")],
         json_schema_extra={
@@ -156,15 +156,15 @@ class ReadProductDataDTO(BaseModel):
         examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
     )
     name: str = Field(
-        description=ProductEntity.NAME_DESCRIPTION.value,
+        description=PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
         examples=["Rosario de madera"],
     )
     categories: list[str] = Field(
-        description=ProductEntity.CATEGORIES_DESCRIPTION.value,
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
         examples=[["Rosarios", "Madera"]],
     )
     description_short: str = Field(
-        description=ProductEntity.DESCRIPTION_SHORT_DESCRIPTION.value,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
         examples=["Rosario hecho a mano con cuentas de madera."],
     )
     tax_amount: Decimal = Field(

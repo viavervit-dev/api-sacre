@@ -14,7 +14,7 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import DeleteProductServiceDep
+from src.api.modules.inventory.dependencies.products import DeleteServiceDep
 from src.api.modules.inventory.models import Product
 
 delete_product_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -52,7 +52,7 @@ async def delete_product(
             description="El identificador único del producto en formato UUID v4.",
         ),
     ],
-    service: DeleteProductServiceDep,
+    service: DeleteServiceDep,
 ) -> Response[dict[str, str]]:
     """
     Permite eliminar de forma permanente un producto. Antes de proceder con el borrado, comprueba

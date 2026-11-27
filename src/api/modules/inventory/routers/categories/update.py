@@ -14,8 +14,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import UpdateCategoryServiceDep
-from src.api.modules.inventory.dto import ReadCategoryPrivateDTO, UpdateCategoryDTO
+from src.api.modules.inventory.dependencies.categories import UpdateServiceDep
+from src.api.modules.inventory.dto.categories import CategoryAdminDTO, UpdateCategoryDTO
 from src.api.modules.inventory.models import Category
 
 update_category_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -54,8 +54,8 @@ async def update_category(
             description="El identificador único de la categoría del producto en formato UUID v4.",
         ),
     ],
-    service: UpdateCategoryServiceDep,
-) -> Response[ReadCategoryPrivateDTO]:
+    service: UpdateServiceDep,
+) -> Response[CategoryAdminDTO]:
     """
     Permite modificar de forma parcial los datos de una categoría de productos. Ejecuta
     validaciones sintácticas y comprobaciones de unicidad en la base de datos para prevenir

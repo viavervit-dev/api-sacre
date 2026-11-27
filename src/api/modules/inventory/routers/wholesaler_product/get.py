@@ -14,8 +14,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import GetProductsWholesalerServiceDep
-from src.api.modules.inventory.dto import ReadWholesalerProductSummaryDTO
+from src.api.modules.inventory.dependencies.wholesaler_product import GetServiceDep
+from src.api.modules.inventory.dto.wholesaler_product import WholesalerProductBasicDTO
 from src.api.modules.inventory.models import WholesalerProduct
 from src.api.settings.parameters import api_parameters
 
@@ -32,7 +32,7 @@ require_admin = UserPermissionChecker(
     responses={
         status.HTTP_200_OK: {
             "description": "**(OK)** Lista de productos obtenida exitosamente.",
-            "model": Response[PaginatedData[ReadWholesalerProductSummaryDTO]],
+            "model": Response[PaginatedData[WholesalerProductBasicDTO]],
             "content": {
                 "application/json": {
                     "examples": {
@@ -106,7 +106,7 @@ async def get_products_by_wholesaler(
             description="El identificador único del cliente mayorista en formato UUID v4.",
         ),
     ],
-    service: GetProductsWholesalerServiceDep,
+    service: GetServiceDep,
     offset: int = Query(
         title="Registros a omitir",
         description=PAGINATION_OFFSET_DESCRIPTION,
@@ -118,7 +118,7 @@ async def get_products_by_wholesaler(
         le=api_parameters.pagination_limit,
         ge=1,
     ),
-) -> Response[PaginatedData[ReadWholesalerProductSummaryDTO]]:
+) -> Response[PaginatedData[WholesalerProductBasicDTO]]:
     """
     Permite consultar el listado de productos asociados a un cliente mayorista específico con
     soporte para paginación y ordenamiento cronológico descendente. Estos productos no hacen parte

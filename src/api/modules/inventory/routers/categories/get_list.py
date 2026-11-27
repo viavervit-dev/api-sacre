@@ -12,8 +12,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserOptionalPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import GetListCategoryServiceDep
-from src.api.modules.inventory.dto import ReadCategoryPrivateDTO, ReadCategoryPublicDTO
+from src.api.modules.inventory.dependencies.categories import GetListServiceDep
+from src.api.modules.inventory.dto.categories import CategoryAdminDTO, CategoryBasicDTO
 from src.api.modules.inventory.models import Category
 from src.api.settings.parameters import api_parameters
 
@@ -36,7 +36,7 @@ require_admin = UserOptionalPermissionChecker(
     responses={
         status.HTTP_200_OK: {
             "description": "**(OK)** Lista de categorías de productos obtenida exitosamente.",
-            "model": Response[PaginatedData[ReadCategoryPrivateDTO | ReadCategoryPublicDTO]],
+            "model": Response[PaginatedData[CategoryAdminDTO | CategoryBasicDTO]],
             "content": {
                 "application/json": {
                     "examples": {
@@ -128,7 +128,7 @@ require_admin = UserOptionalPermissionChecker(
 )
 async def get_list_categories(
     user: Annotated[User | None, Depends(require_admin)],
-    service: GetListCategoryServiceDep,
+    service: GetListServiceDep,
     offset: int = Query(
         title="Registros a omitir",
         description=PAGINATION_OFFSET_DESCRIPTION,
@@ -140,7 +140,7 @@ async def get_list_categories(
         le=api_parameters.pagination_limit,
         ge=1,
     ),
-) -> Response[PaginatedData[ReadCategoryPrivateDTO | ReadCategoryPublicDTO]]:
+) -> Response[PaginatedData[CategoryAdminDTO | CategoryBasicDTO]]:
     """
     Permite consultar el listado de categorías de productos con soporte para paginación y
     ordenamiento cronológico descendente. La información y los filtros aplicados se adaptan

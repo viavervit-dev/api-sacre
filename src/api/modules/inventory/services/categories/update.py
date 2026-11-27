@@ -3,12 +3,12 @@ from uuid import UUID
 from fastapi.exceptions import RequestValidationError
 
 from src.api.common.exceptions import ResourceNotFound
-from src.api.modules.inventory.constants import CategoryEntity
-from src.api.modules.inventory.dto import ReadCategoryPrivateDTO, UpdateCategoryDTO
+from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
+from src.api.modules.inventory.dto.categories import CategoryAdminDTO, UpdateCategoryDTO
 from src.api.modules.inventory.repositories.interfaces import ICategoryRepository
 
 
-class UpdateCategoryService:
+class UpdateService:
     """Servicio encargado de la actualización de categorías de productos."""
 
     def __init__(self, category_repo: ICategoryRepository) -> None:
@@ -18,7 +18,7 @@ class UpdateCategoryService:
         self,
         data: UpdateCategoryDTO,
         category_id: UUID,
-    ) -> ReadCategoryPrivateDTO:
+    ) -> CategoryAdminDTO:
         """
         Actualiza una categoría tras validar las reglas de negocio del dominio.
 
@@ -42,7 +42,7 @@ class UpdateCategoryService:
             instance=category,
         )
 
-        return ReadCategoryPrivateDTO.model_construct(**updated_category.to_dict())
+        return CategoryAdminDTO.model_construct(**updated_category.to_dict())
 
     async def __run_business_validations(self, data: UpdateCategoryDTO) -> None:
         """
@@ -61,7 +61,7 @@ class UpdateCategoryService:
                     errors=[
                         {
                             "loc": ("body", "name"),
-                            "msg": CategoryEntity.NAME_IN_USE.value,
+                            "msg": CATEGORY_CONSTANTS.Errors.NAME_IN_USE,
                             "type": "domain_validation",
                         }
                     ]

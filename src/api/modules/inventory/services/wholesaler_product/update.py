@@ -3,15 +3,18 @@ from uuid import UUID
 from fastapi.exceptions import RequestValidationError
 
 from src.api.common.exceptions import ResourceNotFound
-from src.api.modules.inventory.constants import ProductEntity
-from src.api.modules.inventory.dto import ReadWholesalerProductDTO, UpdateWholesalerProductDTO
+from src.api.modules.inventory.constants.wholesaler_product import WHOLESALER_PRODUCT_CONSTANTS
+from src.api.modules.inventory.dto.wholesaler_product import (
+    UpdateWholesalerProductDTO,
+    WholesalerProductAdminDTO,
+)
 from src.api.modules.inventory.repositories.interfaces import (
     ICategoryRepository,
     IWholesalerProductRepository,
 )
 
 
-class UpdateProductWholesalerService:
+class UpdateService:
     """Servicio encargado de la actualización de productos para clientes mayoristas."""
 
     def __init__(
@@ -26,7 +29,7 @@ class UpdateProductWholesalerService:
         self,
         data: UpdateWholesalerProductDTO,
         product_id: UUID,
-    ) -> ReadWholesalerProductDTO:
+    ) -> WholesalerProductAdminDTO:
         """
         Actualiza un producto para un cliente mayorista.
 
@@ -50,7 +53,7 @@ class UpdateProductWholesalerService:
             instance=product,
         )
 
-        return ReadWholesalerProductDTO.model_construct(**updated_product.to_dict())
+        return WholesalerProductAdminDTO.model_construct(**updated_product.to_dict())
 
     async def __run_business_validations(self, data: UpdateWholesalerProductDTO) -> None:
         """
@@ -72,7 +75,7 @@ class UpdateProductWholesalerService:
                 errors.append(
                     {
                         "loc": ("body", "name"),
-                        "msg": ProductEntity.NAME_IN_USE.value,
+                        "msg": WHOLESALER_PRODUCT_CONSTANTS.Errors.NAME_IN_USE,
                         "type": "domain_validation",
                     }
                 )
@@ -86,7 +89,7 @@ class UpdateProductWholesalerService:
                     errors.append(
                         {
                             "loc": ("body", "categories", i),  # type: ignore
-                            "msg": ProductEntity.CATEGORY_NOT_FOUND.value,
+                            "msg": WHOLESALER_PRODUCT_CONSTANTS.Errors.CATEGORY_NOT_FOUND,
                             "type": "domain_validation",
                         }
                     )

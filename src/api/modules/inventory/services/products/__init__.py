@@ -1,7 +1,7 @@
 # ruff: noqa: F401
 
-from .create import CreateProductService
-from .delete import DeleteProductService
-from .get import GetProductService
-from .get_list import GetListProductService
-from .update import UpdateProductService
+from .create import CreateService
+from .delete import DeleteService
+from .get import GetService
+from .get_list import GetListService
+from .update import UpdateService

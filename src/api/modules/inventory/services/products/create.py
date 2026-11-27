@@ -2,15 +2,15 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import HttpUrl, TypeAdapter
 
 from src.api.common.utils import FinancialCalculationsMixin
-from src.api.modules.inventory.constants import ProductEntity
-from src.api.modules.inventory.dto import CreateProductPublicDTO, ReadProductPrivateDTO
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
+from src.api.modules.inventory.dto.products import CreateProductDTO, ProducAdminDTO
 from src.api.modules.inventory.repositories.interfaces import (
     ICategoryRepository,
     IProductRepository,
 )
 
 
-class CreateProductService(FinancialCalculationsMixin):
+class CreateService(FinancialCalculationsMixin):
     """Servicio encargado de la creación de productos para el catálogo público."""
 
     def __init__(
@@ -21,7 +21,7 @@ class CreateProductService(FinancialCalculationsMixin):
         self.__product_repo = product_repo
         self.__category_repo = category_repo
 
-    async def create(self, data: CreateProductPublicDTO) -> ReadProductPrivateDTO:
+    async def create(self, data: CreateProductDTO) -> ProducAdminDTO:
         """
         Crea un nuevo producto para el catálogo público.
 
@@ -55,9 +55,9 @@ class CreateProductService(FinancialCalculationsMixin):
 
         product = await self.__product_repo.create_product(data=product_data)
 
-        return ReadProductPrivateDTO.model_construct(**product.to_dict())
+        return ProducAdminDTO.model_construct(**product.to_dict())
 
-    async def __run_business_validations(self, data: CreateProductPublicDTO) -> None:
+    async def __run_business_validations(self, data: CreateProductDTO) -> None:
         """
         Ejecuta las validaciones de negocio previas a la creación del producto.
 
@@ -75,7 +75,7 @@ class CreateProductService(FinancialCalculationsMixin):
                 errors.append(
                     {
                         "loc": ("body", "name"),
-                        "msg": ProductEntity.NAME_IN_USE.value,
+                        "msg": PRODUCT_CONSTANTS.Errors.NAME_IN_USE,
                         "type": "domain_validation",
                     }
                 )
@@ -91,7 +91,7 @@ class CreateProductService(FinancialCalculationsMixin):
                     errors.append(
                         {
                             "loc": ("body", "images", i),  # type: ignore
-                            "msg": ProductEntity.URL_INVALID.value,
+                            "msg": PRODUCT_CONSTANTS.Errors.URL_INVALID,
                             "type": "domain_validation",
                         }
                     )
@@ -105,7 +105,7 @@ class CreateProductService(FinancialCalculationsMixin):
                     errors.append(
                         {
                             "loc": ("body", "categories", i),  # type: ignore
-                            "msg": ProductEntity.CATEGORY_NOT_FOUND.value,
+                            "msg": PRODUCT_CONSTANTS.Errors.CATEGORY_NOT_FOUND,
                             "type": "domain_validation",
                         }
                     )

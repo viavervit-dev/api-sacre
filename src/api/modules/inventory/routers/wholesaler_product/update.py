@@ -14,8 +14,11 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import UpdateProductWholesalerServiceDep
-from src.api.modules.inventory.dto import ReadWholesalerProductDTO, UpdateWholesalerProductDTO
+from src.api.modules.inventory.dependencies.wholesaler_product import UpdateServiceDep
+from src.api.modules.inventory.dto.wholesaler_product import (
+    UpdateWholesalerProductDTO,
+    WholesalerProductAdminDTO,
+)
 from src.api.modules.inventory.models import WholesalerProduct
 
 update_product_wholesaler_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -54,8 +57,8 @@ async def update_product_wholesaler(
             description="El identificador único del producto en formato UUID v4.",
         ),
     ],
-    service: UpdateProductWholesalerServiceDep,
-) -> Response[ReadWholesalerProductDTO]:
+    service: UpdateServiceDep,
+) -> Response[WholesalerProductAdminDTO]:
     """
     Permite modificar de forma parcial un producto para clientes mayoristas a partir de los datos
     proporcionados y su identificador (`product_id`). Aplica validaciones de reglas de negocio para

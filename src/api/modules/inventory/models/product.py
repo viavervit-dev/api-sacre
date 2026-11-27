@@ -5,24 +5,25 @@ from uuid import UUID, uuid4
 from sqlalchemy import ARRAY, Boolean, CheckConstraint, DateTime, Index, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.api.modules.inventory.constants import CategoryEntity, ProductEntity
+from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
 from src.api.settings.database import ModelBase
 
 # Constantes para validaciones de campos numéricos
-PRICE_NETO_MAX = ProductEntity.PRICE_NETO_MAX_VALUE.value
-PRICE_NETO_MIN = ProductEntity.PRICE_NETO_MIN_VALUE.value
-PRICE_SALE_MAX = ProductEntity.PRICE_SALE_MAX_VALUE.value
-PRICE_SALE_MIN = ProductEntity.PRICE_SALE_MIN_VALUE.value
-PROFIT_MAX = ProductEntity.PROFIT_MARGIN_MAX_VALUE.value
-PROFIT_MIN = ProductEntity.PROFIT_MARGIN_MIN_VALUE.value
-TAX_AMOUNT_MAX_VALUE = ProductEntity.TAX_AMOUNT_MAX_VALUE.value
-TAX_AMOUNT_MIN_VALUE = ProductEntity.TAX_AMOUNT_MIN_VALUE.value
-STOCK_TOTAL_MAX = ProductEntity.STOCK_TOTAL_MAX_VALUE.value
-STOCK_TOTAL_MIN = ProductEntity.STOCK_TOTAL_MIN_VALUE.value
-STOCK_HAND_MAX = ProductEntity.STOCK_HAND_MAX_VALUE.value
-STOCK_HAND_MIN = ProductEntity.STOCK_HAND_MIN_VALUE.value
-STOCK_SALE_MAX = ProductEntity.STOCK_SALE_MAX_VALUE.value
-STOCK_SALE_MIN = ProductEntity.STOCK_SALE_MIN_VALUE.value
+PRICE_NETO_MAX = PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE
+PRICE_NETO_MIN = PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE
+PRICE_SALE_MAX = PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE
+PRICE_SALE_MIN = PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE
+PROFIT_MAX = PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MAX_VALUE
+PROFIT_MIN = PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MIN_VALUE
+TAX_AMOUNT_MAX_VALUE = PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_VALUE
+TAX_AMOUNT_MIN_VALUE = PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MIN_VALUE
+STOCK_TOTAL_MAX = PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MAX_VALUE
+STOCK_TOTAL_MIN = PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MIN_VALUE
+STOCK_HAND_MAX = PRODUCT_CONSTANTS.Limits.STOCK_HAND_MAX_VALUE
+STOCK_HAND_MIN = PRODUCT_CONSTANTS.Limits.STOCK_HAND_MIN_VALUE
+STOCK_SALE_MAX = PRODUCT_CONSTANTS.Limits.STOCK_SALE_MAX_VALUE
+STOCK_SALE_MIN = PRODUCT_CONSTANTS.Limits.STOCK_SALE_MIN_VALUE
 
 
 class Product(ModelBase):
@@ -69,85 +70,85 @@ class Product(ModelBase):
         nullable=False,
     )
     name: Mapped[str] = mapped_column(
-        String(length=ProductEntity.NAME_MAX_LENGTH.value),
-        doc=ProductEntity.NAME_DESCRIPTION.value,
+        String(length=PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH),
+        doc=PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
         nullable=False,
         unique=True,
     )
     categories: Mapped[list[str]] = mapped_column(
-        ARRAY(item_type=String(length=CategoryEntity.NAME_MAX_LENGTH.value)),
-        doc=ProductEntity.CATEGORIES_DESCRIPTION.value,
+        ARRAY(item_type=String(length=CATEGORY_CONSTANTS.Limits.NAME_MAX_LENGTH)),
+        doc=PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
         nullable=False,
     )
     description_short: Mapped[str] = mapped_column(
-        String(length=ProductEntity.DESCRIPTION_SHORT_MAX_LENGTH.value),
-        doc=ProductEntity.DESCRIPTION_SHORT_DESCRIPTION.value,
+        String(length=PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH),
+        doc=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
         nullable=False,
     )
     description_long: Mapped[str] = mapped_column(
-        String(length=ProductEntity.DESCRIPTION_LONG_MAX_LENGTH.value),
-        doc=ProductEntity.DESCRIPTION_LONG_DESCRIPTION.value,
+        String(length=PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH),
+        doc=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
         nullable=False,
     )
     images: Mapped[list[str]] = mapped_column(
-        ARRAY(item_type=String(length=ProductEntity.URL_IMAGES_MAX_LENGTH.value)),
-        doc=ProductEntity.IMAGES_DESCRIPTION.value,
+        ARRAY(item_type=String(length=PRODUCT_CONSTANTS.Limits.URL_IMAGES_MAX_LENGTH)),
+        doc=PRODUCT_CONSTANTS.Docs.IMAGES_DESCRIPTION,
         nullable=False,
     )
     price_neto: Mapped[Decimal] = mapped_column(
         Numeric(
-            precision=ProductEntity.PRICE_NETO_MAX_DIGITS.value,
-            scale=ProductEntity.PRICE_NETO_DECIMAL_PLACES.value,
+            precision=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
+            scale=PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
             asdecimal=True,
         ),
-        doc=ProductEntity.PRICE_NETO_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.PRICE_NETO_DESCRIPTION,
         nullable=False,
     )
     price_sale: Mapped[Decimal] = mapped_column(
         Numeric(
-            precision=ProductEntity.PRICE_SALE_MAX_DIGITS.value,
-            scale=ProductEntity.PRICE_SALE_DECIMAL_PLACES.value,
+            precision=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_DIGITS,
+            scale=PRODUCT_CONSTANTS.Limits.PRICE_SALE_DECIMAL_PLACES,
             asdecimal=True,
         ),
-        doc=ProductEntity.PRICE_SALE_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.PRICE_SALE_DESCRIPTION,
         nullable=False,
     )
     profit_margin: Mapped[Decimal] = mapped_column(
         Numeric(
-            precision=ProductEntity.PROFIT_MARGIN_MAX_DIGITS.value,
-            scale=ProductEntity.PROFIT_MARGIN_DECIMAL_PLACES.value,
+            precision=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MAX_DIGITS,
+            scale=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_DECIMAL_PLACES,
             asdecimal=True,
         ),
-        doc=ProductEntity.PROFIT_MARGIN_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.PROFIT_MARGIN_DESCRIPTION,
         nullable=False,
     )
     tax_amount: Mapped[Decimal] = mapped_column(
         Numeric(
-            precision=ProductEntity.TAX_AMOUNT_MAX_DIGITS.value,
-            scale=ProductEntity.TAX_AMOUNT_DECIMAL_PLACES.value,
+            precision=PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_DIGITS,
+            scale=PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_DECIMAL_PLACES,
             asdecimal=True,
         ),
-        doc=ProductEntity.TAX_AMOUNT_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.TAX_AMOUNT_DESCRIPTION,
         nullable=False,
     )
     stock_total: Mapped[int] = mapped_column(
         Integer,
-        doc=ProductEntity.STOCK_TOTAL_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL_DESCRIPTION,
         nullable=False,
     )
     stock_hand: Mapped[int] = mapped_column(
         Integer,
-        doc=ProductEntity.STOCK_HAND_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.STOCK_HAND_DESCRIPTION,
         nullable=False,
     )
     stock_sale: Mapped[int] = mapped_column(
         Integer,
-        doc=ProductEntity.STOCK_SALE_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.STOCK_SALE_DESCRIPTION,
         nullable=False,
     )
     status: Mapped[bool] = mapped_column(
         Boolean,
-        doc=ProductEntity.STATUS_DESCRIPTION.value,
+        doc=PRODUCT_CONSTANTS.Docs.STATUS_DESCRIPTION,
         nullable=False,
     )
     date_joined: Mapped[datetime] = mapped_column(

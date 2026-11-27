@@ -14,7 +14,7 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import DeleteCategoryServiceDep
+from src.api.modules.inventory.dependencies.categories import DeleteServiceDep
 from src.api.modules.inventory.models import Category
 
 delete_category_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -51,7 +51,7 @@ async def delete_category(
             description="El identificador único de la categoría del producto en formato UUID v4.",
         ),
     ],
-    service: DeleteCategoryServiceDep,
+    service: DeleteServiceDep,
 ) -> Response[dict[str, str]]:
     """
     Permite eliminar de forma permanente una categoría de productos. Antes de proceder con

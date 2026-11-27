@@ -12,8 +12,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import CreateProductServiceDep
-from src.api.modules.inventory.dto import CreateProductPublicDTO, ReadProductPrivateDTO
+from src.api.modules.inventory.dependencies.products import CreateServiceDep
+from src.api.modules.inventory.dto.products import CreateProductDTO, ProducAdminDTO
 from src.api.modules.inventory.models import Product
 
 create_product_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -28,7 +28,7 @@ require_admin = UserPermissionChecker(
     response_description="**(CREATED)** Producto creado exitosamente.",
     status_code=status.HTTP_201_CREATED,
     responses={
-        status.HTTP_400_BAD_REQUEST: response_scheme_400(dto_class=CreateProductPublicDTO),
+        status.HTTP_400_BAD_REQUEST: response_scheme_400(dto_class=CreateProductDTO),
         status.HTTP_401_UNAUTHORIZED: response_scheme_401(
             access_jwt_missing=True,
             refresh_jwt_missing=True,
@@ -43,9 +43,9 @@ require_admin = UserPermissionChecker(
 )
 async def create_product(
     user: Annotated[User, Depends(require_admin)],
-    data: CreateProductPublicDTO,
-    service: CreateProductServiceDep,
-) -> Response[ReadProductPrivateDTO]:
+    data: CreateProductDTO,
+    service: CreateServiceDep,
+) -> Response[ProducAdminDTO]:
     """
     Permite crear un nuevo producto para el catálogo público. Ejecuta validaciones sintácticas
     y comprobaciones de unicidad en la base de datos para prevenir duplicados. Este producto

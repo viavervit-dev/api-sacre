@@ -6,8 +6,8 @@ from pydantic import HttpUrl, TypeAdapter
 
 from src.api.common.exceptions import ResourceNotFound
 from src.api.common.utils import FinancialCalculationsMixin
-from src.api.modules.inventory.constants import ProductEntity
-from src.api.modules.inventory.dto import ReadProductPrivateDTO, UpdateProductPublicDTO
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
+from src.api.modules.inventory.dto.products import ProducAdminDTO, UpdateProductDTO
 from src.api.modules.inventory.models import Product
 from src.api.modules.inventory.repositories.interfaces import (
     ICategoryRepository,
@@ -15,7 +15,7 @@ from src.api.modules.inventory.repositories.interfaces import (
 )
 
 
-class UpdateProductService(FinancialCalculationsMixin):
+class UpdateService(FinancialCalculationsMixin):
     """Servicio encargado de la actualización de productos."""
 
     def __init__(
@@ -28,9 +28,9 @@ class UpdateProductService(FinancialCalculationsMixin):
 
     async def update(
         self,
-        data: UpdateProductPublicDTO,
+        data: UpdateProductDTO,
         product_id: UUID,
-    ) -> ReadProductPrivateDTO:
+    ) -> ProducAdminDTO:
         """
         Actualiza un producto aplicando validaciones de negocio y recálculo de precios.
 
@@ -72,13 +72,9 @@ class UpdateProductService(FinancialCalculationsMixin):
             instance=product,
         )
 
-        return ReadProductPrivateDTO.model_construct(**updated_product.to_dict())
+        return ProducAdminDTO.model_construct(**updated_product.to_dict())
 
-    async def __run_business_validations(
-        self,
-        data: UpdateProductPublicDTO,
-        instance: Product,
-    ) -> None:
+    async def __run_business_validations(self, data: UpdateProductDTO, instance: Product) -> None:
         """
         Ejecuta las validaciones de negocio previas a la actualización del producto.
 
@@ -96,7 +92,7 @@ class UpdateProductService(FinancialCalculationsMixin):
                 errors.append(
                     {
                         "loc": ("body", "stock_total"),
-                        "msg": ProductEntity.STOCK_TOTAL_INVALID.value,
+                        "msg": PRODUCT_CONSTANTS.Errors.STOCK_TOTAL_INVALID,
                         "type": "domain_validation",
                     }
                 )
@@ -109,7 +105,7 @@ class UpdateProductService(FinancialCalculationsMixin):
                 errors.append(
                     {
                         "loc": ("body", "name"),
-                        "msg": ProductEntity.NAME_IN_USE.value,
+                        "msg": PRODUCT_CONSTANTS.Errors.NAME_IN_USE,
                         "type": "domain_validation",
                     }
                 )
@@ -125,7 +121,7 @@ class UpdateProductService(FinancialCalculationsMixin):
                     errors.append(
                         {
                             "loc": ("body", "images", i),  # type: ignore
-                            "msg": ProductEntity.URL_INVALID.value,
+                            "msg": PRODUCT_CONSTANTS.Errors.URL_INVALID,
                             "type": "domain_validation",
                         }
                     )
@@ -139,7 +135,7 @@ class UpdateProductService(FinancialCalculationsMixin):
                     errors.append(
                         {
                             "loc": ("body", "categories", i),  # type: ignore
-                            "msg": ProductEntity.CATEGORY_NOT_FOUND.value,
+                            "msg": PRODUCT_CONSTANTS.Errors.CATEGORY_NOT_FOUND,
                             "type": "domain_validation",
                         }
                     )

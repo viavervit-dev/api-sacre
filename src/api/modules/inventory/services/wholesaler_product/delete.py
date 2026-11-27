@@ -4,7 +4,7 @@ from src.api.common.exceptions import ResourceNotFound
 from src.api.modules.inventory.repositories.interfaces import IWholesalerProductRepository
 
 
-class DeleteProductWholesalerService:
+class DeleteService:
     """Servicio encargado de la eliminación de productos para clientes mayoristas."""
 
     def __init__(self, wholesaler_product_repo: IWholesalerProductRepository) -> None:

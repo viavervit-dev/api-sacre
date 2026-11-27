@@ -2,11 +2,11 @@ from collections.abc import Sequence
 
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dto import ReadProductSummaryDTO
+from src.api.modules.inventory.dto.products import ProductBasicDTO
 from src.api.modules.inventory.repositories.interfaces import IProductRepository
 
 
-class GetListProductService:
+class GetListService:
     """Servicio encargado de la consulta de productos."""
 
     def __init__(self, product_repo: IProductRepository) -> None:
@@ -17,7 +17,7 @@ class GetListProductService:
         user: User | None,
         offset: int,
         limit: int,
-    ) -> tuple[Sequence[ReadProductSummaryDTO], int]:
+    ) -> tuple[Sequence[ProductBasicDTO], int]:
         """Obtiene una lista paginada de productos según filtros y nivel de visibilidad."""
 
         if user and user.role == UserRoles.ADMINISTRATOR.value:
@@ -30,7 +30,7 @@ class GetListProductService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[ReadProductSummaryDTO], int]:
+    ) -> tuple[list[ProductBasicDTO], int]:
         """Consulta y serializa los productos correspondientes del catálogo público."""
 
         result = []
@@ -44,7 +44,7 @@ class GetListProductService:
             return [], 0
 
         for product in products:
-            dto = ReadProductSummaryDTO.model_construct(**product.to_dict())
+            dto = ProductBasicDTO.model_construct(**product.to_dict())
             result.append(dto)
 
         return result, total_items
@@ -53,7 +53,7 @@ class GetListProductService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[ReadProductSummaryDTO], int]:
+    ) -> tuple[list[ProductBasicDTO], int]:
         """Consulta y serializa los productos correspondientes del catálogo privado."""
 
         result = []
@@ -67,7 +67,7 @@ class GetListProductService:
             return [], 0
 
         for product in products:
-            dto = ReadProductSummaryDTO.model_construct(**product.to_dict())
+            dto = ProductBasicDTO.model_construct(**product.to_dict())
             result.append(dto)
 
         return result, total_items

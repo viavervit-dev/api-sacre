@@ -14,8 +14,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserOptionalPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import GetProductServiceDep
-from src.api.modules.inventory.dto import ReadProductPrivateDTO, ReadProductPublicDTO
+from src.api.modules.inventory.dependencies.products import GetServiceDep
+from src.api.modules.inventory.dto.products import ProducAdminDTO, ProductBasicDTO
 from src.api.modules.inventory.models import Product
 
 get_product_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -60,8 +60,8 @@ async def get_product(
             examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
         ),
     ],
-    service: GetProductServiceDep,
-) -> Response[ReadProductPrivateDTO | ReadProductPublicDTO]:
+    service: GetServiceDep,
+) -> Response[ProducAdminDTO | ProductBasicDTO]:
     """
     Permite consultar el detalle completo de un producto específico. La respuesta se adapta
     dinámicamente según el nivel de privilegios del usuario solicitante:

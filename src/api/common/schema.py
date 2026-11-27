@@ -5,7 +5,8 @@ from pydantic import BaseModel
 from src.api.common.exceptions import ExceptionErrorMessages as CommonException
 from src.api.common.payment.constants import ExceptionErrorMessages as PaymentException
 from src.api.modules.auth.constants import ExceptionErrorMessages as AuthExceptionError
-from src.api.modules.inventory.constants import ExceptionErrorMessages as InventoryException
+from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
 
 
 def response_scheme_400(dto_class: type[BaseModel]) -> dict[str, Any]:
@@ -273,7 +274,7 @@ def response_scheme_409(
             "value": {
                 "success": False,
                 "pagination": False,
-                "message": InventoryException.CATEGORY_HAS_DEPENDENCIES.value,
+                "message": CATEGORY_CONSTANTS.Errors.CATEGORY_HAS_DEPENDENCIES,
                 "data": {},
             },
         }
@@ -283,7 +284,7 @@ def response_scheme_409(
             "value": {
                 "success": False,
                 "pagination": False,
-                "message": InventoryException.PRODUCT_HAS_RESERVED_STOCK.value,
+                "message": PRODUCT_CONSTANTS.Errors.PRODUCT_HAS_RESERVED_STOCK,
                 "data": {},
             },
         }
@@ -293,7 +294,7 @@ def response_scheme_409(
             "value": {
                 "success": False,
                 "pagination": False,
-                "message": InventoryException.PRODUCT_NOT_AVAILABLE.value,
+                "message": PRODUCT_CONSTANTS.Errors.PRODUCT_NOT_AVAILABLE,
                 "data": {},
             },
         }

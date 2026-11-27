@@ -4,8 +4,8 @@ from fastapi import Depends
 
 from src.api.common.payment.dependencies import CreatePaymentLinkServiceDep
 from src.api.modules.auth.dependencies import UserRepositoryDep
-from src.api.modules.inventory.dependencies import (
-    ProductRepositoryDep,
+from src.api.modules.inventory.dependencies.products import ProductRepositoryDep
+from src.api.modules.inventory.dependencies.wholesaler_product import (
     WholesalerProductRepositoryDep,
 )
 from src.api.modules.orders.repositories import OrderRepositoryDep

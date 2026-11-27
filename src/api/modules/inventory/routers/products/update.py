@@ -14,8 +14,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import UpdateProductServiceDep
-from src.api.modules.inventory.dto import ReadProductPrivateDTO, UpdateProductPublicDTO
+from src.api.modules.inventory.dependencies.products import UpdateServiceDep
+from src.api.modules.inventory.dto.products import ProducAdminDTO, UpdateProductDTO
 from src.api.modules.inventory.models import Product
 
 update_product_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -30,7 +30,7 @@ require_admin = UserPermissionChecker(
     response_description="**(OK)** Producto actualizado exitosamente.",
     status_code=status.HTTP_200_OK,
     responses={
-        status.HTTP_400_BAD_REQUEST: response_scheme_400(dto_class=UpdateProductPublicDTO),
+        status.HTTP_400_BAD_REQUEST: response_scheme_400(dto_class=UpdateProductDTO),
         status.HTTP_401_UNAUTHORIZED: response_scheme_401(
             access_jwt_missing=True,
             refresh_jwt_missing=True,
@@ -46,7 +46,7 @@ require_admin = UserPermissionChecker(
 )
 async def update_product(
     user: Annotated[User, Depends(require_admin)],
-    data: UpdateProductPublicDTO,
+    data: UpdateProductDTO,
     product_id: Annotated[
         UUID,
         Path(
@@ -54,8 +54,8 @@ async def update_product(
             description="El identificador único del producto en formato UUID v4.",
         ),
     ],
-    service: UpdateProductServiceDep,
-) -> Response[ReadProductPrivateDTO]:
+    service: UpdateServiceDep,
+) -> Response[ProducAdminDTO]:
     """
     Permite modificar de forma parcial los datos de un producto. Ejecuta validaciones
     sintácticas y comprobaciones de unicidad en la base de datos para prevenir duplicados.

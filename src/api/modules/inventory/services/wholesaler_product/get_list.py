@@ -1,10 +1,10 @@
 from collections.abc import Sequence
 
-from src.api.modules.inventory.dto import ReadWholesalerProductSummaryDTO
+from src.api.modules.inventory.dto.wholesaler_product import WholesalerProductBasicDTO
 from src.api.modules.inventory.repositories.interfaces import IWholesalerProductRepository
 
 
-class GetListProductWholesalerService:
+class GetListService:
     """Servicio encargado de la consulta de productos para clientes mayoristas."""
 
     def __init__(self, wholesaler_product_repo: IWholesalerProductRepository) -> None:
@@ -14,7 +14,7 @@ class GetListProductWholesalerService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[Sequence[ReadWholesalerProductSummaryDTO], int]:
+    ) -> tuple[Sequence[WholesalerProductBasicDTO], int]:
         """Obtiene una lista paginada de productos de clientes mayoristas."""
 
         result = []
@@ -28,7 +28,7 @@ class GetListProductWholesalerService:
             return [], 0
 
         for product in products:
-            dto = ReadWholesalerProductSummaryDTO.model_construct(**product.to_dict())
+            dto = WholesalerProductBasicDTO.model_construct(**product.to_dict())
             result.append(dto)
 
         return result, total_items

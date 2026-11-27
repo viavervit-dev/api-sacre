@@ -14,8 +14,11 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import AddProductWholesalerServiceDep
-from src.api.modules.inventory.dto import CreateWholesalerProductDTO, ReadWholesalerProductDTO
+from src.api.modules.inventory.dependencies.wholesaler_product import CreateServiceDep
+from src.api.modules.inventory.dto.wholesaler_product import (
+    CreateWholesalerProductDTO,
+    WholesalerProductAdminDTO,
+)
 from src.api.modules.inventory.models import WholesalerProduct
 
 add_product_wholesaler_router = APIRouter(prefix="/inventory", tags=["Inventario"])
@@ -54,8 +57,8 @@ async def add_product_wholesaler(
             description="El identificador único del cliente mayorista en formato UUID v4.",
         ),
     ],
-    service: AddProductWholesalerServiceDep,
-) -> Response[ReadWholesalerProductDTO]:
+    service: CreateServiceDep,
+) -> Response[WholesalerProductAdminDTO]:
     """
     Permite crear un producto exclusivo para un cliente mayorista a partir de los datos
     proporcionados. Ejecuta validaciones sintácticas y comprobaciones de unicidad en la base

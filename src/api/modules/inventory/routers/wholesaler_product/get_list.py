@@ -12,8 +12,8 @@ from src.api.common.schema import (
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.dependencies import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import GetListProductWholesalerServiceDep
-from src.api.modules.inventory.dto import ReadWholesalerProductSummaryDTO
+from src.api.modules.inventory.dependencies.wholesaler_product import GetListServiceDep
+from src.api.modules.inventory.dto.wholesaler_product import WholesalerProductBasicDTO
 from src.api.modules.inventory.models import WholesalerProduct
 from src.api.settings.parameters import api_parameters
 
@@ -31,7 +31,7 @@ require_admin = UserPermissionChecker(
     responses={
         status.HTTP_200_OK: {
             "description": "**(OK)** Lista de productos obtenida exitosamente.",
-            "model": Response[PaginatedData[ReadWholesalerProductSummaryDTO]],
+            "model": Response[PaginatedData[WholesalerProductBasicDTO]],
             "content": {
                 "application/json": {
                     "examples": {
@@ -93,7 +93,7 @@ require_admin = UserPermissionChecker(
 )
 async def get_list_products_wholesaler(
     user: Annotated[User, Depends(require_admin)],
-    service: GetListProductWholesalerServiceDep,
+    service: GetListServiceDep,
     offset: int = Query(
         title="Registros a omitir",
         description=PAGINATION_OFFSET_DESCRIPTION,
@@ -105,7 +105,7 @@ async def get_list_products_wholesaler(
         le=api_parameters.pagination_limit,
         ge=1,
     ),
-) -> Response[PaginatedData[ReadWholesalerProductSummaryDTO]]:
+) -> Response[PaginatedData[WholesalerProductBasicDTO]]:
     """
     Permite consultar el listado de todos los productos para clientes mayoristas. Soporta
     paginación por desplazamiento (`offset`) y límite (`limit`), ordenando los resultados

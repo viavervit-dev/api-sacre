@@ -6,8 +6,11 @@ from src.api.common.exceptions import ResourceNotFound
 from src.api.common.utils import FinancialCalculationsMixin
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.repositories.interfaces import IUserRepository
-from src.api.modules.inventory.constants import ProductEntity
-from src.api.modules.inventory.dto import CreateWholesalerProductDTO, ReadWholesalerProductDTO
+from src.api.modules.inventory.constants.wholesaler_product import WHOLESALER_PRODUCT_CONSTANTS
+from src.api.modules.inventory.dto.wholesaler_product import (
+    CreateWholesalerProductDTO,
+    WholesalerProductAdminDTO,
+)
 from src.api.modules.inventory.models import WholesalerProduct
 from src.api.modules.inventory.repositories.interfaces import (
     ICategoryRepository,
@@ -15,7 +18,7 @@ from src.api.modules.inventory.repositories.interfaces import (
 )
 
 
-class AddProductWholesalerService(FinancialCalculationsMixin):
+class CreateService(FinancialCalculationsMixin):
     """Servicio encargado de la creación de productos para clientes mayoristas."""
 
     def __init__(
@@ -32,7 +35,7 @@ class AddProductWholesalerService(FinancialCalculationsMixin):
         self,
         data: CreateWholesalerProductDTO,
         wholesaler_id: UUID,
-    ) -> ReadWholesalerProductDTO:
+    ) -> WholesalerProductAdminDTO:
         """
         Crea un producto asignado a un cliente mayorista.
 
@@ -53,7 +56,7 @@ class AddProductWholesalerService(FinancialCalculationsMixin):
         # Creamos el producto
         product = await self.__create_product(data=data, wholesaler_id=wholesaler_id)
 
-        return ReadWholesalerProductDTO.model_construct(**product.to_dict())
+        return WholesalerProductAdminDTO.model_construct(**product.to_dict())
 
     async def __create_product(
         self,
@@ -99,7 +102,7 @@ class AddProductWholesalerService(FinancialCalculationsMixin):
                 errors.append(
                     {
                         "loc": ("body", "name"),
-                        "msg": ProductEntity.NAME_IN_USE.value,
+                        "msg": WHOLESALER_PRODUCT_CONSTANTS.Errors.NAME_IN_USE,
                         "type": "domain_validation",
                     }
                 )
@@ -113,7 +116,7 @@ class AddProductWholesalerService(FinancialCalculationsMixin):
                     errors.append(
                         {
                             "loc": ("body", "categories", i),  # type: ignore
-                            "msg": ProductEntity.CATEGORY_NOT_FOUND.value,
+                            "msg": WHOLESALER_PRODUCT_CONSTANTS.Errors.CATEGORY_NOT_FOUND,
                             "type": "domain_validation",
                         }
                     )
