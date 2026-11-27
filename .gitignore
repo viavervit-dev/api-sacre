@@ -165,3 +165,9 @@ cython_debug/
 
 # Alembic
 alembic/versions/*.pyc
+
+# Gentle AI
+.atl/
+# Local AI runtime state
+.atl/
+.atl/
