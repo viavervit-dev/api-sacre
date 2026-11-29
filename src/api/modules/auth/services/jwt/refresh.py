@@ -5,7 +5,7 @@ from src.api.common.exceptions import (
     UserNotFound,
 )
 from src.api.modules.auth.constants import ExceptionErrorMessages
-from src.api.modules.auth.jwt import create_access_token, decode_token
+from src.api.modules.auth.jwt.utils import create_access_token, decode_token
 from src.api.modules.auth.repositories.interfaces import IUserRepository
 
 

@@ -22,6 +22,7 @@ def product_repository(db: DBSessionDep) -> ProductRepository:
     return ProductRepository(db=db)
 
 
+# Type alias para inyectar el repositorio de productos.
 ProductRepositoryDep = Annotated[ProductRepository, Depends(product_repository)]
 
 
@@ -31,6 +32,7 @@ def get_list_service(product_repo: ProductRepositoryDep) -> GetListService:
     return GetListService(product_repo=product_repo)
 
 
+# Type alias para inyectar el servicio de listado de productos.
 GetListServiceDep = Annotated[GetListService, Depends(get_list_service)]
 
 
@@ -40,6 +42,7 @@ def get_service(product_repo: ProductRepositoryDep) -> GetService:
     return GetService(product_repo=product_repo)
 
 
+# Type alias para inyectar el servicio de consulta de detalle de producto.
 GetServiceDep = Annotated[GetService, Depends(get_service)]
 
 
@@ -52,6 +55,7 @@ def create_service(
     return CreateService(product_repo=product_repo, category_repo=category_repo)
 
 
+# Type alias para inyectar el servicio de registro de productos.
 CreateServiceDep = Annotated[CreateService, Depends(create_service)]
 
 
@@ -64,6 +68,7 @@ def update_service(
     return UpdateService(product_repo=product_repo, category_repo=category_repo)
 
 
+# Type alias para inyectar el servicio de actualización de productos.
 UpdateServiceDep = Annotated[UpdateService, Depends(update_service)]
 
 
@@ -73,4 +78,5 @@ def delete_service(product_repo: ProductRepositoryDep) -> DeleteService:
     return DeleteService(product_repo=product_repo)
 
 
+# Type alias para inyectar el servicio de eliminación de productos.
 DeleteServiceDep = Annotated[DeleteService, Depends(delete_service)]

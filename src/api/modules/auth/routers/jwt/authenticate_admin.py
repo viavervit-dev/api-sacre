@@ -5,8 +5,8 @@ from src.api.common.schema import (
     response_scheme_401,
     response_scheme_503,
 )
-from src.api.modules.auth.dependencies import AuthenticateAdminServiceDep
 from src.api.modules.auth.dto import AdminCredentialsDTO
+from src.api.modules.auth.jwt.dependencies import AuthenticateAdminServiceDep
 from src.api.settings.parameters import api_parameters
 
 jwt_admin_router = APIRouter(prefix="/authentication", tags=["Autenticación"])

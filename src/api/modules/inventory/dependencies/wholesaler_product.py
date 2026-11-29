@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from src.api.modules.auth.dependencies import UserRepositoryDep
+from src.api.modules.auth.jwt.dependencies import UserRepositoryDep
 from src.api.modules.inventory.dependencies.categories import CategoryRepositoryDep
 from src.api.modules.inventory.repositories import WholesalerProductRepository
 from src.api.modules.inventory.services.wholesaler_product import (
@@ -24,6 +24,7 @@ def wholesaler_product_repository(db: DBSessionDep) -> WholesalerProductReposito
     return WholesalerProductRepository(db=db)
 
 
+# Type alias para inyectar el repositorio de productos de clientes mayoristas.
 WholesalerProductRepositoryDep = Annotated[
     WholesalerProductRepository, Depends(wholesaler_product_repository)
 ]
@@ -38,6 +39,7 @@ def get_list_service(wholesaler_product_repo: WholesalerProductRepositoryDep) ->
     return GetListService(wholesaler_product_repo=wholesaler_product_repo)
 
 
+# Type alias para inyectar el servicio de listado de productos de clientes mayoristas.
 GetListServiceDep = Annotated[GetListService, Depends(get_list_service)]
 
 
@@ -53,6 +55,7 @@ def get_service(
     return GetService(wholesaler_product_repo=wholesaler_product_repo, user_repo=user_repo)
 
 
+# Type alias para inyectar el servicio de consulta de detalle de producto de cliente mayorista.
 GetServiceDep = Annotated[GetService, Depends(get_service)]
 
 
@@ -72,6 +75,7 @@ def create_service(
     )
 
 
+# Type alias para inyectar el servicio de registro de productos de clientes mayoristas.
 CreateServiceDep = Annotated[CreateService, Depends(create_service)]
 
 
@@ -90,6 +94,7 @@ def update_service(
     )
 
 
+# Type alias para inyectar el servicio de actualización de productos de clientes mayoristas.
 UpdateServiceDep = Annotated[UpdateService, Depends(update_service)]
 
 
@@ -104,4 +109,5 @@ def delete_service(
     return DeleteService(wholesaler_product_repo=wholesaler_product_repo)
 
 
+# Type alias para inyectar el servicio de eliminación de productos de clientes mayoristas.
 DeleteServiceDep = Annotated[DeleteService, Depends(delete_service)]

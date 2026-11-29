@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from src.api.common.payment.dependencies import CreatePaymentLinkServiceDep
-from src.api.modules.auth.dependencies import UserRepositoryDep
+from src.api.modules.auth.jwt.dependencies import UserRepositoryDep
 from src.api.modules.inventory.dependencies.products import ProductRepositoryDep
 from src.api.modules.inventory.dependencies.wholesaler_product import (
     WholesalerProductRepositoryDep,
@@ -24,6 +24,7 @@ def get_list_order_service(order_repo: OrderRepositoryDep) -> GetListOrderServic
     return GetListOrderService(order_repo=order_repo)
 
 
+# Type alias para inyectar el servicio de listado de órdenes de compra.
 GetListOrderServiceDep = Annotated[GetListOrderService, Depends(get_list_order_service)]
 
 
@@ -35,6 +36,7 @@ def get_order_service(order_repo: OrderRepositoryDep) -> GetOrderService:
     return GetOrderService(order_repo=order_repo)
 
 
+# Type alias para inyectar el servicio de consulta de detalle de orden de compra.
 GetOrderServiceDep = Annotated[GetOrderService, Depends(get_order_service)]
 
 
@@ -59,6 +61,7 @@ def create_order_wholesaler_service(
     )
 
 
+# Type alias para inyectar el servicio de creación de órdenes de compra para mayoristas.
 CreateOrderWholesalerServiceDep = Annotated[
     CreateOrderWholesalerService, Depends(create_order_wholesaler_service)
 ]

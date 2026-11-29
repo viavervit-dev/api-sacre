@@ -24,6 +24,7 @@ def email_service() -> EmailService:
     )
 
 
+# Type alias para inyectar el servicio singleton de correo electrónico.
 EmailServiceDep = Annotated[EmailService, Depends(email_service)]
 
 
@@ -36,4 +37,5 @@ def notification_service(email_service: EmailServiceDep) -> OrderNotificationSer
     return OrderNotificationService(email_service=email_service)
 
 
+# Type alias para inyectar el servicio de notificaciones de órdenes de compra.
 OrderNotificationServiceDep = Annotated[OrderNotificationService, Depends(notification_service)]

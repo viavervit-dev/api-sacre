@@ -11,6 +11,7 @@ def financial_calculations_service() -> type[FinancialCalculationsMixin]:
     return FinancialCalculationsMixin
 
 
+# Type alias para inyectar la clase de utilidades para cálculos financieros.
 FinancialCalculationServiceDep = Annotated[
     type[FinancialCalculationsMixin], Depends(financial_calculations_service)
 ]

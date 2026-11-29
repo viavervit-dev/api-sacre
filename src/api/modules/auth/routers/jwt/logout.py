@@ -7,7 +7,8 @@ from src.api.common.schema import (
     response_scheme_503,
 )
 from src.api.modules.auth.constants import ExceptionErrorMessages
-from src.api.modules.auth.dependencies import LogoutServiceDep, TokensOptionalDep
+from src.api.modules.auth.jwt.credentials import TokensOptionalDep
+from src.api.modules.auth.jwt.dependencies import LogoutServiceDep
 from src.api.settings.parameters import api_parameters
 from src.api.settings.serialization import JSONResponse
 

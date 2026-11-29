@@ -11,7 +11,7 @@ from src.api.common.schema import (
     response_scheme_503,
 )
 from src.api.modules.auth.constants import UserRoles
-from src.api.modules.auth.dependencies import UserPermissionChecker
+from src.api.modules.auth.jwt.authorization import UserPermissionChecker
 from src.api.modules.auth.models import User
 from src.api.modules.inventory.dependencies.wholesaler_product import DeleteServiceDep
 from src.api.modules.inventory.models import WholesalerProduct

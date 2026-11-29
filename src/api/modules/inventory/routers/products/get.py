@@ -12,7 +12,7 @@ from src.api.common.schema import (
     response_scheme_503,
 )
 from src.api.modules.auth.constants import UserRoles
-from src.api.modules.auth.dependencies import UserOptionalPermissionChecker
+from src.api.modules.auth.jwt.authorization import UserOptionalPermissionChecker
 from src.api.modules.auth.models import User
 from src.api.modules.inventory.dependencies.products import GetServiceDep
 from src.api.modules.inventory.dto.products import ProducAdminDTO, ProductBasicDTO
