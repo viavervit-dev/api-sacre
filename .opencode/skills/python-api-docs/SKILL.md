@@ -9,7 +9,7 @@ metadata:
 
 # Python API Documentation Standard
 
-## Activation Contract
+## Contrato de Activación
 
 Aplica este skill cuando:
 - El usuario pida **documentar código** (agregar docstrings a componentes sin documentación)
@@ -25,7 +25,7 @@ NO apliques este skill para:
 - Configuraciones o constantes simples
 - Refactorización de lógica sin changes en documentación
 
-## Hard Rules
+## Reglas Obligatorias
 
 Reglas que aplican a **todos los tipos de componentes**, sin excepción.
 
@@ -83,7 +83,7 @@ Cada tipo de componente tiene reglas específicas de documentación. Identifica 
 
 > **Fallback**: Si el componente no encaja en ninguno de los tipos anteriores (validadores, middlewares, excepciones, decoradores, utilidades, etc.), documenta aplicando únicamente las **Hard Rules**. No inventes patrones ni secciones; un docstring conciso que describa el propósito (qué, no cómo) es suficiente.
 
-## Execution Steps
+## Pasos de Ejecución
 
 ### 1. DTOs y Modelos Pydantic
 
@@ -357,7 +357,7 @@ def format_currency(amount: Decimal, currency: str = "USD") -> str:
 - Funciones internas simples: no requieren docstring
 - Si documentas: Args, Returns, Raises (estilo Google)
 
-## Output Contract
+## Contrato de Salida
 
 Al aplicar este skill:
 1. Agrega docstrings completos a clases y métodos públicos
@@ -365,9 +365,3 @@ Al aplicar este skill:
 3. Documenta en español neutro/profesional
 4. Incluye Args, Returns, Raises donde aplique
 5. Para DTOs: prioriza `description` y `examples` en campos
-
-## References
-
-- FastAPI docs: https://fastapi.tiangolo.com/
-- Pydantic docs: https://docs.pydantic.dev/
-- Google Python Style Guide: https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings

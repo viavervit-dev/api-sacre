@@ -9,7 +9,7 @@ metadata:
 
 # Create Commit
 
-## Activation Contract
+## Contrato de Activación
 
 Aplica este skill cuando:
 - Crees, reescribas o edites un commit (intermedio o squash merge)
@@ -20,7 +20,7 @@ NO apliques este skill para:
 - Leer historial de commits (git log)
 - Crear tags o releases manualmente
 
-## Hard Rules
+## Reglas Obligatorias
 
 1. **Frase nominal, nunca imperativo**: describe QUÉ es el cambio, no qué hacer
 2. **Minúscula al inicio** (salvo siglas como `DTO`, `API` o nombres entre backticks)
@@ -36,7 +36,7 @@ NO apliques este skill para:
 12. **Doble `-m` para subject y body**: ejecuta siempre `git commit -m '<asunto>' -m '<cuerpo>'` con dos flags separados, nunca un solo `-m` con saltos de línea embebidos. Git combina ambos automáticamente con la línea en blanco entre subject y body
 13. **Párrafos continuos sin saltos innecesarios**: dentro del cuerpo, no insertes saltos de línea a mitad de una oración o párrafo. Escribe cada párrafo como una línea continua y solo salta a la siguiente línea al final de una oración completa (punto final). Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
 
-## Execution Steps
+## Pasos de Ejecución
 
 ### Paso 0: Analizar Staged Changes (OBLIGATORIO)
 
@@ -486,7 +486,7 @@ Pasos de migración:
 - ❌ **Terminar con punto:** No uses puntuación final
 - ❌ **Ejecutar sin confirmación:** Nunca ejecutes `git commit` sin mostrar el mensaje y esperar aprobación del usuario
 
-## Output Contract
+## Contrato de Salida
 
 ### Confirmación Obligatoria (HARD STOP — MANDATORIO)
 
