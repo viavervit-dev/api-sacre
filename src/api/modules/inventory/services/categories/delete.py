@@ -4,7 +4,7 @@ from src.api.common.exceptions import ResourceNotFound
 from src.api.modules.inventory.repositories.interfaces import ICategoryRepository
 
 
-class DeleteCategoryService:
+class DeleteService:
     """Servicio encargado de la eliminación de categorías de productos."""
 
     def __init__(self, category_repo: ICategoryRepository) -> None:

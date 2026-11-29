@@ -1,12 +1,12 @@
 from uuid import UUID
 
 from src.api.common.exceptions import DomainRuleViolation, ResourceNotFound
-from src.api.modules.inventory.constants import ExceptionErrorMessages
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
 from src.api.modules.inventory.models import Product
 from src.api.modules.inventory.repositories.interfaces import IProductRepository
 
 
-class DeleteProductService:
+class DeleteService:
     """Servicio encargado de la eliminación de productos."""
 
     def __init__(self, product_repo: IProductRepository) -> None:
@@ -41,6 +41,4 @@ class DeleteProductService:
         """
 
         if instance.stock_hand > 0:
-            raise DomainRuleViolation(
-                message=ExceptionErrorMessages.PRODUCT_HAS_RESERVED_STOCK.value
-            )
+            raise DomainRuleViolation(message=PRODUCT_CONSTANTS.Errors.PRODUCT_HAS_RESERVED_STOCK)

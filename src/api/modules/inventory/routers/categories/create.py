@@ -10,12 +10,11 @@ from src.api.common.schema import (
     response_scheme_503,
 )
 from src.api.modules.auth.constants import UserRoles
-from src.api.modules.auth.dependencies import UserPermissionChecker
+from src.api.modules.auth.jwt.authorization import UserPermissionChecker
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dependencies import create_category_service
-from src.api.modules.inventory.dto import CreateCategoryDTO, ReadCategoryPrivateDTO
+from src.api.modules.inventory.dependencies.categories import CreateServiceDep
+from src.api.modules.inventory.dto.categories import CategoryAdminDTO, CreateCategoryDTO
 from src.api.modules.inventory.models import Category
-from src.api.modules.inventory.services.categories import CreateCategoryService
 
 create_category_router = APIRouter(prefix="/inventory", tags=["Inventario"])
 require_admin = UserPermissionChecker(
@@ -45,8 +44,8 @@ require_admin = UserPermissionChecker(
 async def create_category(
     user: Annotated[User, Depends(require_admin)],
     data: CreateCategoryDTO,
-    service: Annotated[CreateCategoryService, Depends(create_category_service)],
-) -> Response[ReadCategoryPrivateDTO]:
+    service: CreateServiceDep,
+) -> Response[CategoryAdminDTO]:
     """
     Permite crear una nueva categoría de productos. Ejecuta validaciones sintácticas y
     comprobaciones de unicidad en la base de datos para prevenir duplicados.

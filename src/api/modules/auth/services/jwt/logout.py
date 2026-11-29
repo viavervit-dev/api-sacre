@@ -3,7 +3,7 @@ from uuid import UUID
 
 from src.api.common.exceptions import AuthenticationFailed, InvalidJWT
 from src.api.modules.auth.constants import ExceptionErrorMessages
-from src.api.modules.auth.jwt import decode_token
+from src.api.modules.auth.jwt.utils import decode_token
 from src.api.modules.auth.repositories.interfaces import IUserRepository
 
 

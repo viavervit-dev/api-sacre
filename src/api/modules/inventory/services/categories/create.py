@@ -1,17 +1,17 @@
 from fastapi.exceptions import RequestValidationError
 
-from src.api.modules.inventory.constants import CategoryEntity
-from src.api.modules.inventory.dto import CreateCategoryDTO, ReadCategoryPrivateDTO
+from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
+from src.api.modules.inventory.dto.categories import CategoryAdminDTO, CreateCategoryDTO
 from src.api.modules.inventory.repositories.interfaces import ICategoryRepository
 
 
-class CreateCategoryService:
+class CreateService:
     """Servicio encargado de la creación de categorías de productos."""
 
     def __init__(self, category_repo: ICategoryRepository) -> None:
         self.__category_repo = category_repo
 
-    async def create(self, data: CreateCategoryDTO) -> ReadCategoryPrivateDTO:
+    async def create(self, data: CreateCategoryDTO) -> CategoryAdminDTO:
         """
         Crea una nueva categoría aplicando valores iniciales y validaciones de negocio.
 
@@ -29,7 +29,7 @@ class CreateCategoryService:
 
         category = await self.__category_repo.create_category(data=category_data)
 
-        return ReadCategoryPrivateDTO.model_construct(**category.to_dict())
+        return CategoryAdminDTO.model_construct(**category.to_dict())
 
     async def __run_business_validations(self, data: CreateCategoryDTO) -> None:
         """
@@ -48,7 +48,7 @@ class CreateCategoryService:
                     errors=[
                         {
                             "loc": ("body", "name"),
-                            "msg": CategoryEntity.NAME_IN_USE.value,
+                            "msg": CATEGORY_CONSTANTS.Errors.NAME_IN_USE,
                             "type": "domain_validation",
                         }
                     ]

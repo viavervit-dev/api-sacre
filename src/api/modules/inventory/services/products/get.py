@@ -3,12 +3,12 @@ from uuid import UUID
 from src.api.common.exceptions import DomainRuleViolation, ResourceNotFound
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.constants import ExceptionErrorMessages
-from src.api.modules.inventory.dto import ReadProductPrivateDTO, ReadProductPublicDTO
+from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
+from src.api.modules.inventory.dto.products import ProducAdminDTO, ProductBasicDTO
 from src.api.modules.inventory.repositories.interfaces import IProductRepository
 
 
-class GetProductService:
+class GetService:
     """Servicio encargado de la consulta del detalle de un producto."""
 
     def __init__(self, product_repo: IProductRepository) -> None:
@@ -18,7 +18,7 @@ class GetProductService:
         self,
         user: User | None,
         product_id: UUID,
-    ) -> ReadProductPrivateDTO | ReadProductPublicDTO:
+    ) -> ProducAdminDTO | ProductBasicDTO:
         """
         Obtiene el detalle de un producto según el nivel de visibilidad del usuario solicitante.
 
@@ -38,10 +38,8 @@ class GetProductService:
             product_status = product.status
 
             if not product_status:
-                raise DomainRuleViolation(
-                    message=ExceptionErrorMessages.PRODUCT_NOT_AVAILABLE.value
-                )
+                raise DomainRuleViolation(message=PRODUCT_CONSTANTS.Errors.PRODUCT_NOT_AVAILABLE)
 
-            return ReadProductPublicDTO.model_construct(**product.to_dict())
+            return ProductBasicDTO.model_construct(**product.to_dict())
 
-        return ReadProductPrivateDTO.model_construct(**product.to_dict())
+        return ProducAdminDTO.model_construct(**product.to_dict())

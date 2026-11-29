@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import Boolean, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.api.modules.inventory.constants import CategoryEntity
+from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
 from src.api.settings.database import ModelBase
 
 
@@ -21,19 +21,19 @@ class Category(ModelBase):
         nullable=False,
     )
     name: Mapped[str] = mapped_column(
-        String(length=CategoryEntity.NAME_MAX_LENGTH.value),
-        doc=CategoryEntity.NAME_DESCRIPTION.value,
+        String(length=CATEGORY_CONSTANTS.Limits.NAME_MAX_LENGTH),
+        doc=CATEGORY_CONSTANTS.Docs.NAME_DESCRIPTION,
         nullable=False,
         unique=True,
     )
     description: Mapped[str] = mapped_column(
-        String(length=CategoryEntity.DESCRIPTION_MAX_LENGTH.value),
-        doc=CategoryEntity.DESCRIPTION_DESCRIPTION.value,
+        String(length=CATEGORY_CONSTANTS.Limits.DESCRIPTION_MAX_LENGTH),
+        doc=CATEGORY_CONSTANTS.Docs.DESCRIPTION_DESCRIPTION,
         nullable=False,
     )
     status: Mapped[bool] = mapped_column(
         Boolean,
-        doc=CategoryEntity.STATUS_DESCRIPTION.value,
+        doc=CATEGORY_CONSTANTS.Docs.STATUS_DESCRIPTION,
         nullable=False,
     )
     date_joined: Mapped[datetime] = mapped_column(

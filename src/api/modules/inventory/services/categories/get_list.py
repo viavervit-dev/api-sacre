@@ -2,11 +2,11 @@ from collections.abc import Sequence
 
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dto import ReadCategoryPrivateDTO, ReadCategoryPublicDTO
+from src.api.modules.inventory.dto.categories import CategoryAdminDTO, CategoryBasicDTO
 from src.api.modules.inventory.repositories.interfaces import ICategoryRepository
 
 
-class GetListCategoryService:
+class GetListService:
     """Servicio encargado de la consulta de categorías de productos."""
 
     def __init__(self, category_repo: ICategoryRepository) -> None:
@@ -17,7 +17,7 @@ class GetListCategoryService:
         user: User | None,
         offset: int,
         limit: int,
-    ) -> tuple[Sequence[ReadCategoryPrivateDTO | ReadCategoryPublicDTO], int]:
+    ) -> tuple[Sequence[CategoryAdminDTO | CategoryBasicDTO], int]:
         """Obtiene una lista paginada de categorías según filtros y nivel de visibilidad."""
 
         if user and user.role == UserRoles.ADMINISTRATOR.value:
@@ -30,7 +30,7 @@ class GetListCategoryService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[ReadCategoryPublicDTO], int]:
+    ) -> tuple[list[CategoryBasicDTO], int]:
         """
         Consulta y serializa los datos públicos de las categorías de productos correspondientes.
         """
@@ -46,7 +46,7 @@ class GetListCategoryService:
             return [], 0
 
         for category in categories:
-            dto = ReadCategoryPublicDTO.model_construct(**category.to_dict())
+            dto = CategoryBasicDTO.model_construct(**category.to_dict())
             result.append(dto)
 
         return result, total_items
@@ -55,7 +55,7 @@ class GetListCategoryService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[ReadCategoryPrivateDTO], int]:
+    ) -> tuple[list[CategoryAdminDTO], int]:
         """
         Consulta y serializa los datos públicos y privados de las categorías de productos
         correspondientes.
@@ -72,7 +72,7 @@ class GetListCategoryService:
             return [], 0
 
         for category in categories:
-            dto = ReadCategoryPrivateDTO.model_construct(**category.to_dict())
+            dto = CategoryAdminDTO.model_construct(**category.to_dict())
             result.append(dto)
 
         return result, total_items

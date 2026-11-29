@@ -1,6 +1,6 @@
 # ruff: noqa: F401
 
-from .create import CreateCategoryService
-from .delete import DeleteCategoryService
-from .get_list import GetListCategoryService
-from .update import UpdateCategoryService
+from .create import CreateService
+from .delete import DeleteService
+from .get_list import GetListService
+from .update import UpdateService

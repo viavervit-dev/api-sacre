@@ -15,8 +15,12 @@ from src.api.modules.inventory.repositories.interfaces import (
     IProductRepository,
     IWholesalerProductRepository,
 )
-from src.api.modules.orders.constants import OrderDescription, OrderEntity, OrderStatus
-from src.api.modules.orders.dto import (
+from src.api.modules.orders.constants.purchase import (
+    ORDER_CONSTANTS,
+    OrderDescription,
+    OrderStatus,
+)
+from src.api.modules.orders.dto.purchase import (
     CreateOrderDTO,
     ReadCustomerDataDTO,
     ReadOrderDTO,
@@ -28,7 +32,7 @@ from src.api.modules.orders.repositories.interfaces import IOrderRepository
 logger = logging.getLogger(__name__)
 
 
-class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
+class CreateOrderWholesalerService(FinancialCalculationsMixin):
     """Servicio encargado de la creación de órdenes de compra para clientes mayoristas."""
 
     def __init__(
@@ -36,14 +40,14 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
         wholesaler_product_repo: IWholesalerProductRepository,
         product_repo: IProductRepository,
         order_repo: IOrderRepository,
-        payment_service: CreatePaymentLinkService,
+        create_payment_link_service: CreatePaymentLinkService,
         user_repo: IUserRepository,
     ) -> None:
         self.__wholesaler_product_repo = wholesaler_product_repo
         self.__product_repo = product_repo
         self.__order_repo = order_repo
         self.__user_repo = user_repo
-        self.__payment_service = payment_service
+        self.__create_payment_link_service = create_payment_link_service
         self.__products_map: dict[UUID, WholesalerProduct | Product] = {}
 
     async def create(self, data: CreateOrderDTO, wholesaler_id: UUID) -> ReadOrderDTO:
@@ -114,7 +118,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
 
         # Llamada externa al servicio de pagos
         try:
-            payment_link = await self.__payment_service.create_payment_link(order_data=order_data)
+            payment_link = await self.__create_payment_link_service.create(order_data=order_data)
         except Exception:
             try:
                 await self.__order_repo.cancel_order(
@@ -205,7 +209,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
                     errors=[
                         {
                             "loc": ("body", "product_data", i, "id"),
-                            "msg": OrderEntity.PRODUCT_NOT_FOUND.value,
+                            "msg": ORDER_CONSTANTS.Errors.PRODUCT_NOT_FOUND,
                             "type": "domain_validation",
                         }
                     ]
@@ -218,7 +222,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
                 errors.append(
                     {
                         "loc": ("body", "product_data", i, "tax_amount"),
-                        "msg": OrderEntity.TAX_AMOUNT_PRODUCT_INVALID.value,
+                        "msg": ORDER_CONSTANTS.Errors.TAX_AMOUNT_PRODUCT_INVALID,
                         "type": "domain_validation",
                     }
                 )
@@ -226,7 +230,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
                 errors.append(
                     {
                         "loc": ("body", "product_data", i, "total"),
-                        "msg": OrderEntity.TOTAL_PRODUCT_INVALID.value,
+                        "msg": ORDER_CONSTANTS.Errors.TOTAL_PRODUCT_INVALID,
                         "type": "domain_validation",
                     }
                 )
@@ -244,7 +248,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
             errors.append(
                 {
                     "loc": ("body", "subtotal"),
-                    "msg": OrderEntity.SUBTOTAL_INVALID.value,
+                    "msg": ORDER_CONSTANTS.Errors.SUBTOTAL_INVALID,
                     "type": "domain_validation",
                 }
             )
@@ -252,7 +256,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
             errors.append(
                 {
                     "loc": ("body", "tax_amount"),
-                    "msg": OrderEntity.TAX_AMOUNT_INVALID.value,
+                    "msg": ORDER_CONSTANTS.Errors.TAX_AMOUNT_INVALID,
                     "type": "domain_validation",
                 }
             )
@@ -260,7 +264,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
             errors.append(
                 {
                     "loc": ("body", "units"),
-                    "msg": OrderEntity.UNITS_INVALID.value,
+                    "msg": ORDER_CONSTANTS.Errors.UNITS_INVALID,
                     "type": "domain_validation",
                 }
             )
@@ -268,7 +272,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
             errors.append(
                 {
                     "loc": ("body", "total"),
-                    "msg": OrderEntity.TOTAL_INVALID.value,
+                    "msg": ORDER_CONSTANTS.Errors.TOTAL_INVALID,
                     "type": "domain_validation",
                 }
             )
@@ -284,7 +288,7 @@ class CreatePurchaseOrderWholesalerService(FinancialCalculationsMixin):
             errors=[
                 {
                     "loc": ("body", "idempotency_key"),
-                    "msg": OrderEntity.IDEMPOTENCY_KEY_EXISTS.value,
+                    "msg": ORDER_CONSTANTS.Errors.IDEMPOTENCY_KEY_EXISTS,
                     "type": "domain_validation",
                 }
             ]

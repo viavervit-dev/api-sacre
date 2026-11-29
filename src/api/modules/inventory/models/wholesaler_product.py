@@ -4,7 +4,8 @@ from uuid import UUID, uuid4
 from sqlalchemy import ARRAY, Boolean, DateTime, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.api.modules.inventory.constants import CategoryEntity, WholesalerProductEntity
+from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
+from src.api.modules.inventory.constants.wholesaler_product import WHOLESALER_PRODUCT_CONSTANTS
 from src.api.settings.database import ModelBase
 
 
@@ -41,34 +42,34 @@ class WholesalerProduct(ModelBase):
         index=True,
     )
     name: Mapped[str] = mapped_column(
-        String(length=WholesalerProductEntity.NAME_MAX_LENGTH.value),
-        doc=WholesalerProductEntity.NAME_DESCRIPTION.value,
+        String(length=WHOLESALER_PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
         nullable=False,
         unique=True,
     )
     categories: Mapped[list[str]] = mapped_column(
-        ARRAY(item_type=String(length=CategoryEntity.NAME_MAX_LENGTH.value)),
-        doc=WholesalerProductEntity.CATEGORIES_DESCRIPTION.value,
+        ARRAY(item_type=String(length=CATEGORY_CONSTANTS.Limits.NAME_MAX_LENGTH)),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
         nullable=False,
     )
     description_short: Mapped[str] = mapped_column(
-        String(length=WholesalerProductEntity.DESCRIPTION_SHORT_MAX_LENGTH.value),
-        doc=WholesalerProductEntity.DESCRIPTION_SHORT_DESCRIPTION.value,
+        String(length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
         nullable=False,
     )
     description_long: Mapped[str] = mapped_column(
-        String(length=WholesalerProductEntity.DESCRIPTION_LONG_MAX_LENGTH.value),
-        doc=WholesalerProductEntity.DESCRIPTION_LONG_DESCRIPTION.value,
+        String(length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
         nullable=False,
     )
     status: Mapped[bool] = mapped_column(
         Boolean,
-        doc=WholesalerProductEntity.STATUS_DESCRIPTION.value,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS_DESCRIPTION,
         nullable=False,
     )
     exclusive: Mapped[bool] = mapped_column(
         Boolean,
-        doc=WholesalerProductEntity.EXCLUSIVE_DESCRIPTION.value,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.EXCLUSIVE_DESCRIPTION,
         nullable=False,
     )
     date_joined: Mapped[datetime] = mapped_column(

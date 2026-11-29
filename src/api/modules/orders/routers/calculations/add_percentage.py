@@ -1,12 +1,9 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, status
 
 from src.api.common.response import Response
 from src.api.common.schema import response_scheme_400
-from src.api.common.utils import FinancialCalculationsMixin
-from src.api.modules.orders.dependencies import financial_calculations_service
-from src.api.modules.orders.dto import AddPercentageDTO, ReadDecimalNumberDTO
+from src.api.modules.orders.dependencies.calculations import FinancialCalculationServiceDep
+from src.api.modules.orders.dto.calculations import AddPercentageDTO, ReadDecimalNumberDTO
 
 add_percentage_router = APIRouter(prefix="/orders", tags=["Órdenes/Transacciones"])
 
@@ -19,7 +16,7 @@ add_percentage_router = APIRouter(prefix="/orders", tags=["Órdenes/Transaccione
 )
 async def add_percentage(
     data: AddPercentageDTO,
-    service: Annotated[type[FinancialCalculationsMixin], Depends(financial_calculations_service)],
+    service: FinancialCalculationServiceDep,
 ) -> Response[ReadDecimalNumberDTO]:
     """
     Recibe un monto base y una tasa porcentual en formato decimal y calcula el importe
