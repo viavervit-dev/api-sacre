@@ -1,3 +1,3 @@
 # ruff: noqa: F401
 
-from .order import OrderRepositoryDep
+from .order import OrderRepository

@@ -18,7 +18,7 @@ from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.jwt.authorization import UserPermissionChecker
 from src.api.modules.auth.models import User
 from src.api.modules.orders.dependencies.purchase import CreateOrderWholesalerServiceDep
-from src.api.modules.orders.dto.purchase import CreateOrderDTO, ReadOrderDTO
+from src.api.modules.orders.dto.order import CreateOrderDTO, ReadOrderDTO
 from src.api.modules.orders.models import Order
 
 create_purchase_order_wholesaler_router = APIRouter(
