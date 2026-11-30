@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Final
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class ProductConstants:
     """Reglas de dominio, límites técnicos y catálogo de errores para la entidad `Product`."""
 

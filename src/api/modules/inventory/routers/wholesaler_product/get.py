@@ -15,7 +15,7 @@ from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.jwt.authorization import UserPermissionChecker
 from src.api.modules.auth.models import User
 from src.api.modules.inventory.dependencies.wholesaler_product import GetServiceDep
-from src.api.modules.inventory.dto.wholesaler_product import WholesalerProductBasicDTO
+from src.api.modules.inventory.dto.wholesaler_product import WholesalerProductSummaryDTO
 from src.api.modules.inventory.models import WholesalerProduct
 from src.api.settings.parameters import api_parameters
 
@@ -32,7 +32,7 @@ require_admin = UserPermissionChecker(
     responses={
         status.HTTP_200_OK: {
             "description": "**(OK)** Lista de productos obtenida exitosamente.",
-            "model": Response[PaginatedData[WholesalerProductBasicDTO]],
+            "model": Response[PaginatedData[WholesalerProductSummaryDTO]],
             "content": {
                 "application/json": {
                     "examples": {
@@ -118,7 +118,7 @@ async def get_products_by_wholesaler(
         le=api_parameters.pagination_limit,
         ge=1,
     ),
-) -> Response[PaginatedData[WholesalerProductBasicDTO]]:
+) -> Response[PaginatedData[WholesalerProductSummaryDTO]]:
     """
     Permite consultar el listado de productos asociados a un cliente mayorista específico con
     soporte para paginación y ordenamiento cronológico descendente. Estos productos no hacen parte

@@ -175,7 +175,6 @@ class UpdateWholesalerDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 WHOLESALER_CONSTANTS.Errors.NAME_OR_COMPANY_NAME_IN_USE,
             ]
@@ -202,7 +201,6 @@ class UpdateWholesalerDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 WHOLESALER_CONSTANTS.Errors.PHONE_IN_USE,
             ]
@@ -213,7 +211,6 @@ class UpdateWholesalerDTO(BaseModel):
         description=WHOLESALER_CONSTANTS.Docs.LOCATION_DESCRIPTION,
         json_schema_extra={
             "x-validation-errors": [
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
             ]
         },
@@ -223,7 +220,6 @@ class UpdateWholesalerDTO(BaseModel):
         description=WHOLESALER_CONSTANTS.Docs.EXTRA_CONTACTS_DESCRIPTION,
         json_schema_extra={
             "x-validation-errors": [
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
             ]
         },

@@ -192,7 +192,6 @@ class UpdateProductDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 PRODUCT_CONSTANTS.Errors.URL_INVALID,
             ]
@@ -252,6 +251,13 @@ class ProductBasicDTO(BaseModel):
         description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
     )
+    description_long: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
+        examples=[
+            "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
+            "orar en el día a día. Cuenta con un diseño elegante y tradicional."
+        ],
+    )
     images: list[str] = Field(
         description=PRODUCT_CONSTANTS.Docs.IMAGES,
         examples=[
@@ -275,13 +281,6 @@ class ProductBasicDTO(BaseModel):
 class ProducAdminDTO(ProductBasicDTO):
     """Esquema de salida con información administrativa de un producto para gestión interna."""
 
-    description_long: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
-        examples=[
-            "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
-            "orar en el día a día. Cuenta con un diseño elegante y tradicional."
-        ],
-    )
     price_neto: Decimal = Field(
         description=PRODUCT_CONSTANTS.Docs.PRICE_NETO,
         examples=[Decimal("10.50")],
@@ -305,4 +304,43 @@ class ProducAdminDTO(ProductBasicDTO):
     date_joined: datetime = Field(
         description="Fecha y hora de creación del producto.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
+    )
+
+
+class ProductSummaryDTO(BaseModel):
+    """Esquema de salida con la información resumida de un producto."""
+
+    id: UUID = Field(
+        description="Identificador único (UUID v4).",
+        examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+    )
+    name: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.NAME,
+        examples=["Rosario de madera"],
+    )
+    categories: list[str] = Field(
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
+        examples=[["Rosarios", "Madera"]],
+    )
+    description_short: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
+        examples=["Rosario hecho a mano con cuentas de madera."],
+    )
+    images: list[str] = Field(
+        description=PRODUCT_CONSTANTS.Docs.IMAGES,
+        examples=[
+            [
+                "https://example.com/image1.jpg",
+                "https://example.com/image2.jpg",
+                "https://example.com/image3.jpg",
+            ]
+        ],
+    )
+    price_sale: Decimal = Field(
+        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal("15.00")],
+    )
+    stock_sale: int = Field(
+        description=PRODUCT_CONSTANTS.Docs.STOCK_SALE,
+        examples=[20],
     )

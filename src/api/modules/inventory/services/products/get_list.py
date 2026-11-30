@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dto.products import ProductBasicDTO
+from src.api.modules.inventory.dto.products import ProductSummaryDTO
 from src.api.modules.inventory.repositories.interfaces import IProductRepository
 
 
@@ -17,7 +17,7 @@ class GetListService:
         user: User | None,
         offset: int,
         limit: int,
-    ) -> tuple[Sequence[ProductBasicDTO], int]:
+    ) -> tuple[Sequence[ProductSummaryDTO], int]:
         """Obtiene una lista paginada de productos según filtros y nivel de visibilidad."""
 
         if user and user.role == UserRoles.ADMINISTRATOR.value:
@@ -30,7 +30,7 @@ class GetListService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[ProductBasicDTO], int]:
+    ) -> tuple[list[ProductSummaryDTO], int]:
         """Consulta y serializa los productos correspondientes del catálogo público."""
 
         result = []
@@ -44,7 +44,7 @@ class GetListService:
             return [], 0
 
         for product in products:
-            dto = ProductBasicDTO.model_construct(**product.to_dict())
+            dto = ProductSummaryDTO.model_construct(**product.to_dict())
             result.append(dto)
 
         return result, total_items
@@ -53,7 +53,7 @@ class GetListService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[ProductBasicDTO], int]:
+    ) -> tuple[list[ProductSummaryDTO], int]:
         """Consulta y serializa los productos correspondientes del catálogo privado."""
 
         result = []
@@ -67,7 +67,7 @@ class GetListService:
             return [], 0
 
         for product in products:
-            dto = ProductBasicDTO.model_construct(**product.to_dict())
+            dto = ProductSummaryDTO.model_construct(**product.to_dict())
             result.append(dto)
 
         return result, total_items

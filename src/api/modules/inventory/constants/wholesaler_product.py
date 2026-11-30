@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Final
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class WholesalerProductConstants:
     """
     Reglas de dominio, límites técnicos y catálogo de errores para la entidad `WholesalerProduct`.
@@ -18,15 +18,23 @@ class WholesalerProductConstants:
         PRICE_NETO_MAX_DIGITS: int = 7
         PRICE_NETO_DECIMAL_PLACES: int = 2
         PRICE_NETO_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        PRICE_NETO_MIN_VALUE: Decimal = Decimal(value="0.00")
+        PRICE_NETO_MIN_VALUE: Decimal = Decimal(value="0.0")
         PRICE_SALE_MAX_DIGITS: int = 7
         PRICE_SALE_DECIMAL_PLACES: int = 2
         PRICE_SALE_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.00")
+        PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.0")
+        DISCOUNT_MAX_DIGITS: int = 5
+        DISCOUNT_DECIMAL_PLACES: int = 4
+        DISCOUNT_MAX_VALUE: Decimal = Decimal(value="0.99")
+        DISCOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
         TAX_AMOUNT_MAX_DIGITS: int = 7
         TAX_AMOUNT_DECIMAL_PLACES: int = 2
         TAX_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        TAX_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.00")
+        TAX_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
+        DISCOUNT_AMOUNT_MAX_DIGITS: int = 7
+        DISCOUNT_AMOUNT_DECIMAL_PLACES: int = 2
+        DISCOUNT_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
+        DISCOUNT_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
 
     class Docs:
         """
@@ -40,7 +48,9 @@ class WholesalerProductConstants:
         STATUS: str = "Estado del producto."
         PRICE_NETO: str = "Precio neto del producto."
         PRICE_SALE: str = "Precio de venta del producto (IVA incluido)."
+        DISCOUNT: str = "Descuento aplicado."
         TAX_AMOUNT: str = "Total de impuestos aplicados."
+        DISCOUNT_AMOUNT: str = "Monto de descuento aplicado."
 
     class Errors:
         """Catálogo de mensajes de error estandarizados para la entidad `WholesalerProduct`."""

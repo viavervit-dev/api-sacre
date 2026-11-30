@@ -33,7 +33,7 @@ class OrderDescription(StrEnum):
         return [item.value for item in cls]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class OrderConstants:
     """Reglas de dominio, límites técnicos y catálogo de errores para la entidad `Order`."""
 

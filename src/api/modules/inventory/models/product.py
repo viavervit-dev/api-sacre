@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -39,7 +41,7 @@ class Product(ModelBase):
             name="price_sale_range",
         ),
         CheckConstraint(
-            sqltext=f"tax_amount >= {TAX_AMOUNT_MIN_VALUE} AND tax_amount <= {TAX_AMOUNT_MAX_VALUE}",  # noqa: E501
+            sqltext=f"tax_amount >= {TAX_AMOUNT_MIN_VALUE} AND tax_amount <= {TAX_AMOUNT_MAX_VALUE}",
             name="tax_amount_range",
         ),
         CheckConstraint(
