@@ -40,14 +40,13 @@ class CreateService(FinancialCalculationsMixin):
         else:
             product_data["status"] = False
 
-        # Calcular el precio de venta
-        product_data["price_sale"] = self.calculate_sale_price_product(
-            price_neto=product_data["price_neto"],
-            profit_margin=product_data["profit_margin"],
+        # Calcular el precio neto a partir del precio de venta (IVA incluido)
+        product_data["price_neto"] = self.calculate_price_neto(
+            price_sale=product_data["price_sale"],
         )
 
         # Calcular el monto del IVA
-        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_sale"])
+        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_neto"])
 
         # Inicializar el stock en mano, el stock de venta y exclusividad
         product_data["stock_sale"] = product_data["stock_total"]

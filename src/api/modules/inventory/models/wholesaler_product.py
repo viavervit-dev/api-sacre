@@ -1,7 +1,8 @@
 from datetime import UTC, datetime
+from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import ARRAY, Boolean, DateTime, ForeignKey, Index, String
+from sqlalchemy import ARRAY, Boolean, DateTime, ForeignKey, Index, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
@@ -15,8 +16,7 @@ class WholesalerProduct(ModelBase):
     __tablename__ = "wholesaler_products"
     __table_args__ = (
         Index(
-            "ix_wholesaler_products_exclusive_status_date",
-            "exclusive",
+            "ix_wholesaler_products_status_date",
             "status",
             "date_joined",
         ),
@@ -43,33 +43,55 @@ class WholesalerProduct(ModelBase):
     )
     name: Mapped[str] = mapped_column(
         String(length=WHOLESALER_PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH),
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME,
         nullable=False,
         unique=True,
     )
     categories: Mapped[list[str]] = mapped_column(
         ARRAY(item_type=String(length=CATEGORY_CONSTANTS.Limits.NAME_MAX_LENGTH)),
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES,
         nullable=False,
     )
     description_short: Mapped[str] = mapped_column(
         String(length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH),
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         nullable=False,
     )
     description_long: Mapped[str] = mapped_column(
         String(length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH),
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
+        nullable=False,
+    )
+    price_neto: Mapped[Decimal] = mapped_column(
+        Numeric(
+            precision=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
+            scale=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
+            asdecimal=True,
+        ),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_NETO,
+        nullable=False,
+    )
+    price_sale: Mapped[Decimal] = mapped_column(
+        Numeric(
+            precision=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_DIGITS,
+            scale=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_DECIMAL_PLACES,
+            asdecimal=True,
+        ),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        nullable=False,
+    )
+    tax_amount: Mapped[Decimal] = mapped_column(
+        Numeric(
+            precision=WHOLESALER_PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_DIGITS,
+            scale=WHOLESALER_PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_DECIMAL_PLACES,
+            asdecimal=True,
+        ),
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
         nullable=False,
     )
     status: Mapped[bool] = mapped_column(
         Boolean,
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS_DESCRIPTION,
-        nullable=False,
-    )
-    exclusive: Mapped[bool] = mapped_column(
-        Boolean,
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.EXCLUSIVE_DESCRIPTION,
+        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS,
         nullable=False,
     )
     date_joined: Mapped[datetime] = mapped_column(

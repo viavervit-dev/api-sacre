@@ -46,15 +46,7 @@ require_admin = UserPermissionChecker(
                                         {
                                             "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                                             "order_number": "ORD-2026-000001",
-                                            "customer_data": {
-                                                "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                                                "name_or_company_name": "Parroquia San José",
-                                                "ruc": "1790011674001",
-                                            },
-                                            "payment_data": {
-                                                "description": "Orden de compra",
-                                                "link": "https://ppls.me/rvzpDIGpvT2Fb1y4dx9aYQ",
-                                            },
+                                            "customer": "Parroquia San José",
                                             "units": 100,
                                             "total": 230.50,
                                             "status": "Pendiente de pago",

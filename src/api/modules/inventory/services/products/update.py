@@ -55,16 +55,14 @@ class UpdateService(FinancialCalculationsMixin):
         if stock_total and stock_total == 0 and product.stock_hand == 0:
             product_data["status"] = False
 
-        # Calcular el precio de venta
-        price_neto: Decimal | None = product_data.get("price_neto")
-        profit_margin: Decimal | None = product_data.get("profit_margin")
-        product_data["price_sale"] = self.calculate_sale_price_product(
-            price_neto=price_neto or product.price_neto,
-            profit_margin=profit_margin or product.profit_margin,
+        # Calcular el precio neto a partir del precio de venta (IVA incluido)
+        price_sale: Decimal | None = product_data.get("price_sale")
+        product_data["price_neto"] = self.calculate_price_neto(
+            price_sale=price_sale or product.price_sale,
         )
 
         # Calcular el monto del IVA
-        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_sale"])
+        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_neto"])
 
         # Actualizar el producto en la base de datos
         updated_product = await self.__product_repo.update_product(

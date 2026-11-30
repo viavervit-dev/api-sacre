@@ -152,15 +152,15 @@ class ReadProductDataDTO(BaseModel):
         examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
     )
     name: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
     )
     categories: list[str] = Field(
-        description=PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
     )
     description_short: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
     )
     tax_amount: Decimal = Field(

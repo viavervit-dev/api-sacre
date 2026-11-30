@@ -1,7 +1,6 @@
 from uuid import UUID
 
 from src.api.common.exceptions import ResourceNotFound
-from src.api.modules.orders.constants.order import OrderDescription
 from src.api.modules.orders.dto.order import (
     ReadCustomerDataDTO,
     ReadOrderDTO,
@@ -26,10 +25,7 @@ class GetService:
         """
 
         # Validar que la orden exista
-        order = await self.__order_repo.get_order_by_id(
-            order_type=OrderDescription.PURCHASE_ORDER.value,
-            id=order_id,
-        )
+        order = await self.__order_repo.get_order_by_id(id=order_id)
 
         if not order:
             raise ResourceNotFound()

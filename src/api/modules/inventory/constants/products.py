@@ -24,10 +24,6 @@ class ProductConstants:
         PRICE_SALE_DECIMAL_PLACES: int = 2
         PRICE_SALE_MAX_VALUE: Decimal = Decimal(value="99999.99")
         PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.00")
-        PROFIT_MARGIN_MAX_DIGITS: int = 5
-        PROFIT_MARGIN_DECIMAL_PLACES: int = 4
-        PROFIT_MARGIN_MAX_VALUE: Decimal = Decimal(value="2.0000")
-        PROFIT_MARGIN_MIN_VALUE: Decimal = Decimal(value="0.0000")
         TAX_AMOUNT_MAX_DIGITS: int = 7
         TAX_AMOUNT_DECIMAL_PLACES: int = 2
         TAX_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
@@ -42,25 +38,18 @@ class ProductConstants:
     class Docs:
         """Descripciones y metadatos de documentación OpenAPI para la entidad `Product`."""
 
-        NAME_DESCRIPTION: str = "Nombre del producto."
-        CATEGORIES_DESCRIPTION: str = "Lista de categorías a las que pertenece el producto."
-        DESCRIPTION_SHORT_DESCRIPTION: str = "Descripción corta del producto."
-        DESCRIPTION_LONG_DESCRIPTION: str = "Descripción larga del producto."
-        IMAGES_DESCRIPTION: str = "Lista de URLs de imágenes del producto."
-        PRICE_NETO_DESCRIPTION: str = "Precio neto del producto."
-        PRICE_SALE_DESCRIPTION: str = "Precio de venta del producto."
-        PROFIT_MARGIN_DESCRIPTION: str = "Margen de ganancia aplicado al producto."
-        TAX_AMOUNT_DESCRIPTION: str = "Total de impuestos aplicados."
-        STOCK_TOTAL_DESCRIPTION: str = "Cantidad total de unidades existentes."
-        STOCK_HAND_DESCRIPTION: str = (
-            "Unidades reservadas temporalmente en carritos de compra activos."
-        )
-        STOCK_SALE_DESCRIPTION: str = "Unidades disponibles para la venta."
-        STATUS_DESCRIPTION: str = "Estado del producto."
-        EXCLUSIVE_DESCRIPTION: str = (
-            "Determina si el producto pertenece al catálogo público de productos.."
-        )
-        WHOLESALER_ID_DESCRIPTION: str = "ID del cliente mayorista al que se le vende el producto."
+        NAME: str = "Nombre del producto."
+        CATEGORIES: str = "Lista de categorías a las que pertenece el producto."
+        DESCRIPTION_SHORT: str = "Descripción corta del producto."
+        DESCRIPTION_LONG: str = "Descripción larga del producto."
+        IMAGES: str = "Lista de URLs de imágenes del producto."
+        PRICE_NETO: str = "Precio neto del producto."
+        PRICE_SALE: str = "Precio de venta del producto (IVA incluido)."
+        TAX_AMOUNT: str = "Total de impuestos aplicados."
+        STOCK_TOTAL: str = "Cantidad total de unidades existentes."
+        STOCK_HAND: str = "Unidades reservadas temporalmente en carritos de compra activos."
+        STOCK_SALE: str = "Unidades disponibles para la venta."
+        STATUS: str = "Estado del producto."
 
     class Errors:
         """Catálogo de mensajes de error estandarizados para la entidad `Product`."""

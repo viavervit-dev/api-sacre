@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Final
 
 
@@ -14,20 +15,32 @@ class WholesalerProductConstants:
         NAME_MAX_LENGTH: int = 60
         DESCRIPTION_SHORT_MAX_LENGTH: int = 100
         DESCRIPTION_LONG_MAX_LENGTH: int = 1000
+        PRICE_NETO_MAX_DIGITS: int = 7
+        PRICE_NETO_DECIMAL_PLACES: int = 2
+        PRICE_NETO_MAX_VALUE: Decimal = Decimal(value="99999.99")
+        PRICE_NETO_MIN_VALUE: Decimal = Decimal(value="0.00")
+        PRICE_SALE_MAX_DIGITS: int = 7
+        PRICE_SALE_DECIMAL_PLACES: int = 2
+        PRICE_SALE_MAX_VALUE: Decimal = Decimal(value="99999.99")
+        PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.00")
+        TAX_AMOUNT_MAX_DIGITS: int = 7
+        TAX_AMOUNT_DECIMAL_PLACES: int = 2
+        TAX_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
+        TAX_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.00")
 
     class Docs:
         """
         Descripciones y metadatos de documentación OpenAPI para la entidad `WholesalerProduct`.
         """
 
-        NAME_DESCRIPTION: str = "Nombre del producto."
-        CATEGORIES_DESCRIPTION: str = "Lista de categorías a las que pertenece el producto."
-        DESCRIPTION_SHORT_DESCRIPTION: str = "Descripción corta del producto."
-        DESCRIPTION_LONG_DESCRIPTION: str = "Descripción larga del producto."
-        STATUS_DESCRIPTION: str = "Estado del producto."
-        EXCLUSIVE_DESCRIPTION: str = (
-            "Determina si el producto pertenece al catálogo público de productos."
-        )
+        NAME: str = "Nombre del producto."
+        CATEGORIES: str = "Lista de categorías a las que pertenece el producto."
+        DESCRIPTION_SHORT: str = "Descripción corta del producto."
+        DESCRIPTION_LONG: str = "Descripción larga del producto."
+        STATUS: str = "Estado del producto."
+        PRICE_NETO: str = "Precio neto del producto."
+        PRICE_SALE: str = "Precio de venta del producto (IVA incluido)."
+        TAX_AMOUNT: str = "Total de impuestos aplicados."
 
     class Errors:
         """Catálogo de mensajes de error estandarizados para la entidad `WholesalerProduct`."""
