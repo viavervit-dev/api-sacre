@@ -1,3 +1,6 @@
+# ruff: noqa: E501
+# ruff: noqa: W291
+
 from typing import Any
 
 from alembic.autogenerate import comparators, renderers
@@ -40,7 +43,11 @@ class DropSchemaOp(MigrateOperation):
         return operations.invoke(cls(schema=schema))
 
     def reverse(self) -> CreateSchemaOp:
-        """Devuelve la operación inversa para crear el esquema."""
+        """
+        Devuelve la operación inversa para crear el esquema.
+
+        ADVERTENCIA: El rollback recrea el esquema vacío. No restaura objetos eliminados.
+        """
 
         return CreateSchemaOp(schema=self.schema)
 
@@ -87,7 +94,52 @@ def render_rename_schema(autogen_context: AutogenContext, op: RenameSchemaOp) ->
     return f'op.execute(\'ALTER SCHEMA "{op.old_schema}" RENAME TO "{op.new_schema}";\')'
 
 
-# Comparador: compara SQLAlchemy Metadata
+def _schema_has_objects(inspector: Any, schema: str) -> bool:
+    """Verifica si un schema tiene objetos (tablas, vistas, funciones, tipos, secuencias)."""
+
+    # Tablas
+    if inspector.get_table_names(schema=schema):
+        return True
+
+    # Vistas
+    if inspector.get_view_names(schema=schema):
+        return True
+
+    # Secuencias
+    if inspector.get_sequence_names(schema=schema):
+        return True
+
+    # Funciones y procedimientos (requiere consulta directa)
+    conn = inspector.bind
+
+    if conn is not None:
+        result = conn.execute(
+            """
+            SELECT COUNT(*) 
+            FROM information_schema.routines 
+            WHERE routine_schema = %s
+            """,
+            (schema,),
+        )
+        if result.scalar() > 0:
+            return True
+
+        # Tipos custom
+        result = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM pg_type t
+            JOIN pg_namespace n ON t.typnamespace = n.oid
+            WHERE n.nspname = %s AND t.typtype IN ('e', 'c')
+            """,
+            (schema,),
+        )
+        if result.scalar() > 0:
+            return True
+
+    return False
+
+
 @comparators.dispatch_for(target="schema")
 def compare_schemas(
     autogen_context: AutogenContext,
@@ -96,7 +148,7 @@ def compare_schemas(
 ) -> None:
     """
     Compara los esquemas definidos en los modelos SQLAlchemy con los existentes en la base de
-    datos. Detecta esquemas nuevos y detecta esquemas que se dejaron de usar y los elimina.
+    datos. Detecta esquemas nuevos, eliminados y renombrados.
     """
 
     conn = autogen_context.connection
@@ -123,65 +175,64 @@ def compare_schemas(
     inspector = autogen_context.inspector or inspect(conn)
     existing_schemas = set(inspector.get_schema_names())
 
-    # Detectar esquemas nuevos
-    new_schemas: set[str] = set()
+    # Filtrar schemas del sistema
+    model_schemas_filtered = {
+        s
+        for s in model_schemas
+        if s not in ("public", "information_schema")
+        and not s.startswith("pg_")
+        and autogen_context.run_name_filters(s, "schema", {})
+    }
 
-    for schema in model_schemas:
-        if schema in ("public", "information_schema") or schema.startswith("pg_"):
-            continue
-        if not autogen_context.run_name_filters(schema, "schema", {}):
-            continue
-        if schema not in existing_schemas:
-            new_schemas.add(schema)
-        else:
-            # Si el esquema existe pero aún no tiene tablas, esta migración lo inaugura
-            db_tables = inspector.get_table_names(schema=schema)
+    existing_schemas_filtered = {
+        s
+        for s in existing_schemas
+        if s not in ("public", "information_schema")
+        and not s.startswith("pg_")
+        and autogen_context.run_name_filters(s, "schema", {})
+    }
 
-            if len(db_tables) == 0:
-                new_schemas.add(schema)
+    # Detectar renames: schemas con mismo "signature" (tablas/objetos) pero diferente nombre
+    # Heurística: si un schema nuevo tiene exactamente los mismos objetos que un schema candidato
+    # a eliminar, probablemente es un rename
+    new_schemas = model_schemas_filtered - existing_schemas_filtered
+    candidate_drop_schemas = existing_schemas_filtered - model_schemas_filtered
 
-    for schema in sorted(new_schemas, reverse=True):
+    renames: list[tuple[str, str]] = []  # (old_name, new_name)
+    detected_new = set(new_schemas)
+    detected_drops = set(candidate_drop_schemas)
+
+    # Intentar detectar renames comparando objetos
+    for new_schema in new_schemas:
+        new_tables = set()
+
+        for table in metadata.tables.values():  # type: ignore[union-attr]
+            if table.schema == new_schema:
+                new_tables.add(table.name)
+
+        for old_schema in candidate_drop_schemas:
+            old_tables = set(inspector.get_table_names(schema=old_schema))
+
+            # Si las tablas coinciden exactamente, probablemente es un rename
+            if new_tables and new_tables == old_tables:
+                renames.append((old_schema, new_schema))
+                detected_new.discard(new_schema)
+                detected_drops.discard(old_schema)
+                break
+
+    # Detectar esquemas verdaderamente nuevos
+    for schema in sorted(detected_new, reverse=True):
         upgrade_ops.ops.insert(0, CreateSchemaOp(schema=schema))
 
-    # Detectar esquemas que ya no se usan
-    candidate_drop_schemas = existing_schemas - model_schemas
-    schemas_to_drop: set[str] = set()
+    # Detectar renames
+    for old_schema, new_schema in renames:
+        upgrade_ops.ops.append(RenameSchemaOp(old_schema=old_schema, new_schema=new_schema))
 
-    for schema in candidate_drop_schemas:
-        if schema in ("public", "information_schema") or schema.startswith("pg_"):
+    # Detectar esquemas a eliminar (solo si están completamente vacíos)
+    for schema in detected_drops:
+        if _schema_has_objects(inspector, schema):
+            # Schema tiene objetos, no es seguro eliminar
+            # Esto puede indicar un error en el modelo o un schema manual
             continue
 
-        if not autogen_context.run_name_filters(schema, "schema", {}):
-            continue
-
-        # Verificar tablas del esquema en la base de datos
-        db_tables = set(inspector.get_table_names(schema=schema))  # type: ignore[assignment]
-
-        # Tablas de este esquema que ya se están eliminando en esta migración
-        dropped_tables = {
-            op.table_name  # type: ignore[attr-defined]
-            for op in upgrade_ops.ops
-            if op.__class__.__name__ == "DropTableOp" and getattr(op, "schema", None) == schema
-        }
-        remaining_tables = db_tables - dropped_tables  # type: ignore[operator]
-
-        # Si aún quedan tablas que no se borran, no podemos eliminar el esquema
-        if len(remaining_tables) > 0:
-            continue
-
-        # Verificar secuencias independientes del esquema
-        db_sequences = set(inspector.get_sequence_names(schema=schema))
-        dropped_sequences = {
-            op.sequence_name  # type: ignore[attr-defined]
-            for op in upgrade_ops.ops
-            if op.__class__.__name__ == "DropSequenceOp" and getattr(op, "schema", None) == schema
-        }
-        remaining_sequences = db_sequences - dropped_sequences
-
-        # Si no quedan ni tablas ni secuencias pendientes en el esquema, se elimina con seguridad
-        if len(remaining_sequences) == 0:
-            schemas_to_drop.add(schema)
-
-    # Las eliminaciones de esquema
-    for schema in sorted(schemas_to_drop):
         upgrade_ops.ops.append(DropSchemaOp(schema=schema))
