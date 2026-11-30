@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from src.api.common.exceptions import ResourceNotFound
-from src.api.modules.orders.constants.purchase import OrderDescription
+from src.api.modules.orders.constants.order import OrderDescription
 from src.api.modules.orders.dto.order import (
     ReadCustomerDataDTO,
     ReadOrderDTO,

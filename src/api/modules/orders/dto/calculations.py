@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from src.api.common.exceptions import DTOValidationErrorMessages
 from src.api.modules.orders.constants.calculations import DECIMAL_NUMBER_CONSTANTS
-from src.api.modules.orders.constants.purchase import ORDER_CONSTANTS
+from src.api.modules.orders.constants.order import ORDER_CONSTANTS
 
 
 class ReadDecimalNumberDTO(BaseModel):

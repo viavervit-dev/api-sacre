@@ -10,7 +10,7 @@ from sqlalchemy import CheckConstraint, DateTime, Index, Integer, Numeric, Seque
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.api.modules.orders.constants.purchase import ORDER_CONSTANTS
+from src.api.modules.orders.constants.order import ORDER_CONSTANTS
 from src.api.settings.database import ModelBase
 
 # Constantes para validaciones de campos numéricos

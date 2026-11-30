@@ -15,7 +15,7 @@ from src.api.modules.inventory.repositories.interfaces import (
     IProductRepository,
     IWholesalerProductRepository,
 )
-from src.api.modules.orders.constants.purchase import (
+from src.api.modules.orders.constants.order import (
     ORDER_CONSTANTS,
     OrderDescription,
     OrderStatus,

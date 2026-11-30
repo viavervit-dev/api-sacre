@@ -8,11 +8,7 @@ from pydantic import BaseModel, Field
 from src.api.common.exceptions import DTOValidationErrorMessages
 from src.api.modules.countries.dto import ReadLocationEcuadorDTO
 from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
-from src.api.modules.orders.constants.purchase import (
-    ORDER_CONSTANTS,
-    OrderDescription,
-    OrderStatus,
-)
+from src.api.modules.orders.constants.order import ORDER_CONSTANTS, OrderDescription, OrderStatus
 from src.api.modules.users.dto.wholesaler import ReadExtraContactsDTO
 
 
@@ -355,23 +351,6 @@ class ReadOrderDTO(BaseModel):
     )
 
 
-class ReadCustomerDataSummaryDTO(BaseModel):
-    """Esquema de salida con los datos básicos del cliente para listados de órdenes."""
-
-    id: UUID = Field(
-        description="Identificador único (UUID v4).",
-        examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
-    )
-    name_or_company_name: str = Field(
-        description="Nombre o razón social del cliente.",
-        examples=["Juan Pablo", "Parroquia San José de Chaltura"],
-    )
-    ruc: str | None = Field(
-        description="Registro Único de Contribuyentes del cliente.",
-        examples=["1790011674001", None],
-    )
-
-
 class ReadOrderSummaryDTO(BaseModel):
     """Esquema de salida con la vista resumida de una orden para listados paginados."""
 
@@ -383,11 +362,8 @@ class ReadOrderSummaryDTO(BaseModel):
         description=ORDER_CONSTANTS.Docs.ORDER_NUMBER_DESCRIPTION,
         examples=["ORD-2026-000001"],
     )
-    customer_data: ReadCustomerDataSummaryDTO = Field(
-        description=ORDER_CONSTANTS.Docs.CUSTOMER_DATA_DESCRIPTION,
-    )
-    payment_data: ReadPaymentDataDTO = Field(
-        description=ORDER_CONSTANTS.Docs.PAYMENT_DATA_DESCRIPTION,
+    customer: str = Field(
+        description=ORDER_CONSTANTS.Docs.CUSTOMER_DESCRIPTION,
     )
     units: int = Field(
         description=ORDER_CONSTANTS.Docs.UNITS_DESCRIPTION,

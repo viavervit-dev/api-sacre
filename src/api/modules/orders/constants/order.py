@@ -80,6 +80,7 @@ class OrderConstants:
 
         STATUS_DESCRIPTION: str = "Estado actual de la orden/transacción."
         CUSTOMER_DATA_DESCRIPTION: str = "Datos del cliente que realiza la orden/transacción."
+        CUSTOMER_DESCRIPTION: str = "Nombre del cliente que realiza la orden/transacción."
         PRODUCT_DATA_DESCRIPTION: str = "Datos de los productos incluidos en la orden/transacción."
         PAYMENT_DATA_DESCRIPTION: str = "Datos del pago de la orden/transacción."
         IDEMPOTENCY_KEY_DESCRIPTION: str = (
