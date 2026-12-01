@@ -1,19 +1,17 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Any
 from uuid import UUID
 
-from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
 from src.api.common.exceptions import DomainRuleViolation
-from src.api.modules.orders.constants.purchase import ORDER_CONSTANTS, OrderStatus
+from src.api.modules.orders.constants.order import ORDER_CONSTANTS, OrderStatus
 from src.api.modules.orders.models import Order, order_number_seq
 from src.api.modules.orders.repositories.interfaces import IOrderRepository
-from src.api.settings.database import DBSessionDep
 
 
 class OrderRepository(IOrderRepository):
@@ -22,24 +20,13 @@ class OrderRepository(IOrderRepository):
     def __init__(self, db: AsyncSession) -> None:
         self.__db = db
 
-    async def get_order_by_id(self, id: UUID, order_type: str) -> Order | None:
+    async def get_order_by_id(self, id: UUID) -> Order | None:
 
-        stmt = select(Order).where(
-            Order.id == id,
-            Order.payment_data["description"].astext == order_type,
-        )
+        stmt = select(Order).where(Order.id == id)
 
         return await self.__db.scalar(stmt)
 
-    async def get_list_orders(
-        self,
-        offset: int,
-        limit: int,
-        order_type: str,
-    ) -> tuple[Sequence[Order], int]:
-
-        # Condición de filtro por tipo de orden en el JSONB
-        order_type_filter = Order.payment_data["description"].astext == order_type
+    async def get_list_orders(self, offset: int, limit: int) -> tuple[Sequence[Order], int]:
 
         # Paginación y ordenamiento (diferir columnas JSONB pesadas innecesarias en el listado)
         stmt = (
@@ -48,7 +35,6 @@ class OrderRepository(IOrderRepository):
                 defer(Order.product_data),
                 defer(Order.status_history),
             )
-            .where(order_type_filter)
             .order_by(Order.date_joined.desc())
             .offset(offset)
             .limit(limit)
@@ -61,7 +47,7 @@ class OrderRepository(IOrderRepository):
             return items, len(items)
 
         # Total para metadatos de paginación
-        count_stmt = select(func.count(Order.id)).where(order_type_filter)
+        count_stmt = select(func.count(Order.id))
         total_items = await self.__db.scalar(count_stmt) or 0
 
         return items, total_items
@@ -120,14 +106,3 @@ class OrderRepository(IOrderRepository):
 
         # Formato de 15 caracteres exactos: 3 + 1 + 4 + 1 + 6 = 15
         return f"ORD-{year}-{seq_num:06d}"
-
-
-def order_repository(db: DBSessionDep) -> OrderRepository:
-    """
-    Dependencia que provee el repositorio para gestionar órdenes de compra en la base de datos.
-    """
-
-    return OrderRepository(db=db)
-
-
-OrderRepositoryDep = Annotated[OrderRepository, Depends(order_repository)]

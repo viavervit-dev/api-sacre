@@ -10,6 +10,7 @@ from typing import Any
 # Permite a Python encontrar módulos hermanos dentro de la carpeta alembic/
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import check_constraints  # noqa: E402
 import schemas  # noqa: E402
 import sequences  # noqa: E402
 from alembic import context

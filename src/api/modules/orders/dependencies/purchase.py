@@ -8,36 +8,8 @@ from src.api.modules.inventory.dependencies.products import ProductRepositoryDep
 from src.api.modules.inventory.dependencies.wholesaler_product import (
     WholesalerProductRepositoryDep,
 )
-from src.api.modules.orders.repositories import OrderRepositoryDep
-from src.api.modules.orders.services.purchase import (
-    CreateOrderWholesalerService,
-    GetListOrderService,
-    GetOrderService,
-)
-
-
-def get_list_order_service(order_repo: OrderRepositoryDep) -> GetListOrderService:
-    """
-    Dependencia que provee el servicio encargado de listar órdenes de compra de forma paginada.
-    """
-
-    return GetListOrderService(order_repo=order_repo)
-
-
-# Type alias para inyectar el servicio de listado de órdenes de compra.
-GetListOrderServiceDep = Annotated[GetListOrderService, Depends(get_list_order_service)]
-
-
-def get_order_service(order_repo: OrderRepositoryDep) -> GetOrderService:
-    """
-    Dependencia que provee el servicio encargado de consultar el detalle de una orden de compra.
-    """
-
-    return GetOrderService(order_repo=order_repo)
-
-
-# Type alias para inyectar el servicio de consulta de detalle de orden de compra.
-GetOrderServiceDep = Annotated[GetOrderService, Depends(get_order_service)]
+from src.api.modules.orders.dependencies.order import OrderRepositoryDep
+from src.api.modules.orders.services.purchase import CreateOrderWholesalerService
 
 
 def create_order_wholesaler_service(
@@ -61,7 +33,7 @@ def create_order_wholesaler_service(
     )
 
 
-# Type alias para inyectar el servicio de creación de órdenes de compra para mayoristas.
+# Type alias para inyectar el servicio de creación de órdenes de compra para clientes mayoristas.
 CreateOrderWholesalerServiceDep = Annotated[
     CreateOrderWholesalerService, Depends(create_order_wholesaler_service)
 ]

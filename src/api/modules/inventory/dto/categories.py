@@ -52,7 +52,6 @@ class UpdateCategoryDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 CATEGORY_CONSTANTS.Errors.NAME_IN_USE,
             ]
@@ -71,7 +70,6 @@ class UpdateCategoryDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
             ]
         },

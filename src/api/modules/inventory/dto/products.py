@@ -19,7 +19,7 @@ class CreateProductDTO(BaseModel):
 
     name: str = Field(
         max_length=PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH,
-        description=PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
         json_schema_extra={
             "x-validation-errors": [
@@ -31,7 +31,7 @@ class CreateProductDTO(BaseModel):
         },
     )
     categories: list[Annotated[str, Field(max_length=CATEGORY_NAME_MAX_LENGTH)]] = Field(
-        description=PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
         json_schema_extra={
             "x-validation-errors": [
@@ -44,7 +44,7 @@ class CreateProductDTO(BaseModel):
     )
     description_short: str = Field(
         max_length=PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH,
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
         json_schema_extra={
             "x-validation-errors": [
@@ -56,7 +56,7 @@ class CreateProductDTO(BaseModel):
     )
     description_long: str = Field(
         max_length=PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH,
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
         examples=[
             "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
             "orar en el día a día. Cuenta con un diseño elegante y tradicional."
@@ -72,7 +72,7 @@ class CreateProductDTO(BaseModel):
     images: list[Annotated[str, Field(max_length=URL_IMAGES_MAX_LENGTH)]] = Field(
         min_length=PRODUCT_CONSTANTS.Limits.MINIMUM_NUMBER_IMAGES,
         max_length=PRODUCT_CONSTANTS.Limits.MAXIMUM_NUMBER_IMAGES,
-        description=PRODUCT_CONSTANTS.Docs.IMAGES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.IMAGES,
         examples=[
             [
                 "https://example.com/image1.jpg",
@@ -89,31 +89,13 @@ class CreateProductDTO(BaseModel):
             ]
         },
     )
-    price_neto: Decimal = Field(
+    price_sale: Decimal = Field(
         ge=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
         le=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
         max_digits=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
         decimal_places=PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
-        description=PRODUCT_CONSTANTS.Docs.PRICE_NETO_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
         examples=[Decimal("10.50")],
-        json_schema_extra={
-            "x-validation-errors": [
-                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
-                DTOValidationErrorMessages.VALUE_ERROR,
-                DTOValidationErrorMessages.LESS_THAN_EQUAL,
-                DTOValidationErrorMessages.MISSING,
-                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
-                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
-            ]
-        },
-    )
-    profit_margin: Decimal = Field(
-        ge=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MIN_VALUE,
-        le=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MAX_VALUE,
-        max_digits=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MAX_DIGITS,
-        decimal_places=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_DECIMAL_PLACES,
-        description=PRODUCT_CONSTANTS.Docs.PROFIT_MARGIN_DESCRIPTION,
-        examples=[Decimal("0.1600")],
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.GREATER_THAN_EQUAL,
@@ -128,7 +110,7 @@ class CreateProductDTO(BaseModel):
     stock_total: int = Field(
         ge=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MIN_VALUE,
         le=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MAX_VALUE,
-        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
         examples=[100],
         json_schema_extra={
             "x-validation-errors": [
@@ -146,7 +128,7 @@ class UpdateProductDTO(BaseModel):
 
     name: str | None = Field(
         max_length=PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH,
-        description=PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
         json_schema_extra={
             "x-validation-errors": [
@@ -158,7 +140,7 @@ class UpdateProductDTO(BaseModel):
         default=None,
     )
     categories: list[Annotated[str, Field(max_length=CATEGORY_NAME_MAX_LENGTH)]] | None = Field(
-        description=PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
         json_schema_extra={
             "x-validation-errors": [
@@ -171,7 +153,7 @@ class UpdateProductDTO(BaseModel):
     )
     description_short: str | None = Field(
         max_length=PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH,
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
         json_schema_extra={
             "x-validation-errors": [
@@ -183,7 +165,7 @@ class UpdateProductDTO(BaseModel):
     )
     description_long: str | None = Field(
         max_length=PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH,
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
         examples=[
             "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
             "orar en el día a día. Cuenta con un diseño elegante y tradicional."
@@ -199,7 +181,7 @@ class UpdateProductDTO(BaseModel):
     images: list[Annotated[str, Field(max_length=URL_IMAGES_MAX_LENGTH)]] | None = Field(
         min_length=PRODUCT_CONSTANTS.Limits.MINIMUM_NUMBER_IMAGES,
         max_length=PRODUCT_CONSTANTS.Limits.MAXIMUM_NUMBER_IMAGES,
-        description=PRODUCT_CONSTANTS.Docs.IMAGES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.IMAGES,
         examples=[
             [
                 "https://example.com/image1.jpg",
@@ -210,7 +192,6 @@ class UpdateProductDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 PRODUCT_CONSTANTS.Errors.URL_INVALID,
             ]
@@ -222,26 +203,8 @@ class UpdateProductDTO(BaseModel):
         le=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
         max_digits=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
         decimal_places=PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
-        description=PRODUCT_CONSTANTS.Docs.PRICE_NETO_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.PRICE_NETO,
         examples=[Decimal("10.55")],
-        json_schema_extra={
-            "x-validation-errors": [
-                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
-                DTOValidationErrorMessages.VALUE_ERROR,
-                DTOValidationErrorMessages.LESS_THAN_EQUAL,
-                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
-                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
-            ]
-        },
-        default=None,
-    )
-    profit_margin: Decimal | None = Field(
-        ge=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MIN_VALUE,
-        le=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MAX_VALUE,
-        max_digits=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_MAX_DIGITS,
-        decimal_places=PRODUCT_CONSTANTS.Limits.PROFIT_MARGIN_DECIMAL_PLACES,
-        description=PRODUCT_CONSTANTS.Docs.PROFIT_MARGIN_DESCRIPTION,
-        examples=[Decimal("0.1600")],
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.GREATER_THAN_EQUAL,
@@ -256,7 +219,7 @@ class UpdateProductDTO(BaseModel):
     stock_total: int | None = Field(
         ge=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MIN_VALUE,
         le=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MAX_VALUE,
-        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
         examples=[100],
         json_schema_extra={
             "x-validation-errors": [
@@ -277,19 +240,26 @@ class ProductBasicDTO(BaseModel):
         examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
     )
     name: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
     )
     categories: list[str] = Field(
-        description=PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
     )
     description_short: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
     )
+    description_long: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
+        examples=[
+            "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
+            "orar en el día a día. Cuenta con un diseño elegante y tradicional."
+        ],
+    )
     images: list[str] = Field(
-        description=PRODUCT_CONSTANTS.Docs.IMAGES_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.IMAGES,
         examples=[
             [
                 "https://example.com/image1.jpg",
@@ -299,11 +269,11 @@ class ProductBasicDTO(BaseModel):
         ],
     )
     price_sale: Decimal = Field(
-        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
         examples=[Decimal("15.00")],
     )
     stock_sale: int = Field(
-        description=PRODUCT_CONSTANTS.Docs.STOCK_SALE_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.STOCK_SALE,
         examples=[20],
     )
 
@@ -311,38 +281,66 @@ class ProductBasicDTO(BaseModel):
 class ProducAdminDTO(ProductBasicDTO):
     """Esquema de salida con información administrativa de un producto para gestión interna."""
 
-    description_long: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
-        examples=[
-            "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
-            "orar en el día a día. Cuenta con un diseño elegante y tradicional."
-        ],
-    )
     price_neto: Decimal = Field(
-        description=PRODUCT_CONSTANTS.Docs.PRICE_NETO_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.PRICE_NETO,
         examples=[Decimal("10.50")],
     )
-    profit_margin: Decimal = Field(
-        description=PRODUCT_CONSTANTS.Docs.PROFIT_MARGIN_DESCRIPTION,
-        examples=[Decimal("0.16")],
-    )
     tax_amount: Decimal = Field(
-        description=PRODUCT_CONSTANTS.Docs.TAX_AMOUNT_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
         examples=[Decimal("0.16")],
     )
     stock_total: int = Field(
-        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
         examples=[100],
     )
     stock_hand: int = Field(
-        description=PRODUCT_CONSTANTS.Docs.STOCK_HAND_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.STOCK_HAND,
         examples=[80],
     )
     status: bool = Field(
-        description=PRODUCT_CONSTANTS.Docs.STATUS_DESCRIPTION,
+        description=PRODUCT_CONSTANTS.Docs.STATUS,
         examples=[True, False],
     )
     date_joined: datetime = Field(
         description="Fecha y hora de creación del producto.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
+    )
+
+
+class ProductSummaryDTO(BaseModel):
+    """Esquema de salida con la información resumida de un producto."""
+
+    id: UUID = Field(
+        description="Identificador único (UUID v4).",
+        examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+    )
+    name: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.NAME,
+        examples=["Rosario de madera"],
+    )
+    categories: list[str] = Field(
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
+        examples=[["Rosarios", "Madera"]],
+    )
+    description_short: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
+        examples=["Rosario hecho a mano con cuentas de madera."],
+    )
+    images: list[str] = Field(
+        description=PRODUCT_CONSTANTS.Docs.IMAGES,
+        examples=[
+            [
+                "https://example.com/image1.jpg",
+                "https://example.com/image2.jpg",
+                "https://example.com/image3.jpg",
+            ]
+        ],
+    )
+    price_sale: Decimal = Field(
+        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal("15.00")],
+    )
+    stock_sale: int = Field(
+        description=PRODUCT_CONSTANTS.Docs.STOCK_SALE,
+        examples=[20],
     )

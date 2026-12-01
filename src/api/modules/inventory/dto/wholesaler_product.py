@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
@@ -19,7 +20,7 @@ class CreateWholesalerProductDTO(BaseModel):
 
     name: str = Field(
         max_length=WHOLESALER_PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
         json_schema_extra={
             "x-validation-errors": [
@@ -31,7 +32,7 @@ class CreateWholesalerProductDTO(BaseModel):
         },
     )
     categories: list[Annotated[str, Field(max_length=CATEGORY_NAME_MAX_LENGTH)]] = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
         json_schema_extra={
             "x-validation-errors": [
@@ -44,7 +45,7 @@ class CreateWholesalerProductDTO(BaseModel):
     )
     description_short: str = Field(
         max_length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
         json_schema_extra={
             "x-validation-errors": [
@@ -56,7 +57,7 @@ class CreateWholesalerProductDTO(BaseModel):
     )
     description_long: str = Field(
         max_length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
         examples=[
             "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
             "orar en el día a día. Cuenta con un diseño elegante y tradicional."
@@ -69,15 +70,39 @@ class CreateWholesalerProductDTO(BaseModel):
             ]
         },
     )
-    exclusive: bool = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.EXCLUSIVE_DESCRIPTION,
-        examples=[True, False],
+    price_sale: Decimal = Field(
+        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
+        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
+        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
+        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal(value="10.50")],
         json_schema_extra={
             "x-validation-errors": [
-                DTOValidationErrorMessages.BOOL_TYPE,
-                DTOValidationErrorMessages.BOOL_PARSING,
-                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
                 DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.LESS_THAN_EQUAL,
+                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
+                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
+            ]
+        },
+    )
+    discount: Decimal = Field(
+        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MIN_VALUE,
+        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_VALUE,
+        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_DIGITS,
+        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_DECIMAL_PLACES,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
+        examples=[Decimal(value="0.15")],
+        json_schema_extra={
+            "x-validation-errors": [
+                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
+                DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.LESS_THAN_EQUAL,
+                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
+                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
             ]
         },
     )
@@ -91,7 +116,7 @@ class UpdateWholesalerProductDTO(BaseModel):
 
     name: str | None = Field(
         max_length=WHOLESALER_PRODUCT_CONSTANTS.Limits.NAME_MAX_LENGTH,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
         json_schema_extra={
             "x-validation-errors": [
@@ -103,7 +128,7 @@ class UpdateWholesalerProductDTO(BaseModel):
         default=None,
     )
     categories: list[Annotated[str, Field(max_length=CATEGORY_NAME_MAX_LENGTH)]] | None = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
         json_schema_extra={
             "x-validation-errors": [
@@ -116,12 +141,11 @@ class UpdateWholesalerProductDTO(BaseModel):
     )
     description_short: str | None = Field(
         max_length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_SHORT_MAX_LENGTH,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
             ]
         },
@@ -129,7 +153,7 @@ class UpdateWholesalerProductDTO(BaseModel):
     )
     description_long: str | None = Field(
         max_length=WHOLESALER_PRODUCT_CONSTANTS.Limits.DESCRIPTION_LONG_MAX_LENGTH,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
         examples=[
             "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
             "orar en el día a día. Cuenta con un diseño elegante y tradicional."
@@ -137,31 +161,52 @@ class UpdateWholesalerProductDTO(BaseModel):
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.STRING_TOO_LONG,
-                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.VALUE_ERROR,
             ]
         },
         default=None,
     )
-    exclusive: bool | None = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.EXCLUSIVE_DESCRIPTION,
-        examples=[True, False],
+    price_sale: Decimal | None = Field(
+        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
+        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
+        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
+        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal(value="10.50")],
         json_schema_extra={
             "x-validation-errors": [
-                DTOValidationErrorMessages.BOOL_TYPE,
-                DTOValidationErrorMessages.BOOL_PARSING,
-                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
                 DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.LESS_THAN_EQUAL,
+                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
+                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
+            ]
+        },
+        default=None,
+    )
+    discount: Decimal | None = Field(
+        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MIN_VALUE,
+        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_VALUE,
+        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_DIGITS,
+        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_DECIMAL_PLACES,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
+        examples=[Decimal(value="0.15")],
+        json_schema_extra={
+            "x-validation-errors": [
+                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
+                DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.LESS_THAN_EQUAL,
+                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
+                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
             ]
         },
         default=None,
     )
 
 
-class WholesalerProductBasicDTO(BaseModel):
+class WholesalerProductAdminDTO(BaseModel):
     """
-    Esquema de salida con la información básica de un producto de un cliente mayorista para
-    consulta general.
+    Esquema de salida con la información administrativa de un producto para cliente mayorista.
     """
 
     id: UUID = Field(
@@ -169,37 +214,78 @@ class WholesalerProductBasicDTO(BaseModel):
         examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
     )
     name: str = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME,
         examples=["Rosario de madera"],
     )
     categories: list[str] = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
     )
     description_short: str = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
         examples=["Rosario hecho a mano con cuentas de madera."],
     )
-
-
-class WholesalerProductAdminDTO(WholesalerProductBasicDTO):
-    """
-    Esquema de salida con información administrativa de un producto de un cliente mayorista para
-    gestión interna.
-    """
-
     description_long: str = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
         examples=[
             "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
             "orar en el día a día. Cuenta con un diseño elegante y tradicional."
         ],
     )
+    price_neto: Decimal = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_NETO,
+        examples=[Decimal(value="10.50")],
+    )
+    price_sale: Decimal = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal(value="15.00")],
+    )
+    discount: Decimal = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
+        examples=[Decimal(value="0.15")],
+    )
+    tax_amount: Decimal = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
+        examples=[Decimal(value="0.16")],
+    )
+    discount_amount: Decimal = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT_AMOUNT,
+        examples=[Decimal(value="0.16")],
+    )
     status: bool = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS_DESCRIPTION,
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS,
         examples=[True, False],
     )
     date_joined: datetime = Field(
         description="Fecha y hora de creación del producto.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
+    )
+
+
+class WholesalerProductSummaryDTO(BaseModel):
+    """Esquema de salida con la información resumida de un producto para cliente mayorista."""
+
+    id: UUID = Field(
+        description="Identificador único (UUID v4).",
+        examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+    )
+    name: str = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.NAME,
+        examples=["Rosario de madera"],
+    )
+    categories: list[str] = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES,
+        examples=[["Rosarios", "Madera"]],
+    )
+    description_short: str = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
+        examples=["Rosario hecho a mano con cuentas de madera."],
+    )
+    price_sale: Decimal = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal(value="15.00")],
+    )
+    status: bool = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS,
+        examples=[True, False],
     )

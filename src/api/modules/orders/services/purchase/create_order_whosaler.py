@@ -15,12 +15,12 @@ from src.api.modules.inventory.repositories.interfaces import (
     IProductRepository,
     IWholesalerProductRepository,
 )
-from src.api.modules.orders.constants.purchase import (
+from src.api.modules.orders.constants.order import (
     ORDER_CONSTANTS,
     OrderDescription,
     OrderStatus,
 )
-from src.api.modules.orders.dto.purchase import (
+from src.api.modules.orders.dto.order import (
     CreateOrderDTO,
     ReadCustomerDataDTO,
     ReadOrderDTO,
@@ -180,7 +180,7 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
         calc_units = 0
         errors = []
 
-        # Cargar en lote todos los productos únicos de la orden (máximo 2 SELECTs en total)
+        # Cargar en lote todos los productos únicos de la orden
         unique_product_ids = list({product.id for product in data.product_data})
         wholesaler_products = await self.__wholesaler_product_repo.get_products_by_ids(
             ids=unique_product_ids,

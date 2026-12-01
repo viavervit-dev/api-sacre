@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Final
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class WholesalerConstants:
     """Reglas de dominio, límites técnicos y catálogo de errores para la entidad `Wholesaler`."""
 

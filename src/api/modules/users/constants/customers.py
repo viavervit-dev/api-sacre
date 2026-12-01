@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Final
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class CustomerConstants:
     """Reglas de dominio, límites técnicos y catálogo de errores para la entidad `Customer`."""
 
