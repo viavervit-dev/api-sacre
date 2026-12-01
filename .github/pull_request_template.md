@@ -1,5 +1,4 @@
 ## 📌 Propósito y Contexto
-- **Descripción:** 
 <!-- líneas explicando QUÉ hace y POR QUÉ. -->
 
 ## 🏷️ Tipo de Cambio

@@ -34,6 +34,7 @@ NO apliques este skill para:
 5. **Detección automática**: identifica desde palabras clave en los mensajes: migraciones, dependencias, variables de entorno, breaking changes
 6. **Sin placeholders**: no dejes comentarios HTML (`<!-- -->`) ni texto por completar. Todo debe estar listo para copiar-pegar
 7. **Síntesis, no lista**: no listes commits individualmente. Sintetiza los mensajes en una descripción coherente y profesional
+8. **Salida en texto plano**: el contenido de la PR siempre se entrega dentro de un bloque de código fenced (` ```markdown ... ``` `), nunca como markdown renderizado en el chat. Esto preserva el formato al copiar-pegar en GitHub, especialmente las checkboxes (`- [ ]` y `- [x]`)
 
 ## Puertas de Decisión
 
@@ -108,41 +109,23 @@ Completa cada sección de `.github/pull_request_template.md`:
 
 ### Paso 4: Generar comando de commit para squash merge
 
-Basado en el análisis de los commits de la rama, genera el comando de commit que fusionará los cambios de la PR:
+Basado en el análisis de los commits de la rama, genera el comando de commit que fusionará los cambios de la PR.
 
-1. **Determina el tipo de commit**:
-   - `feat`: si la PR agrega nueva funcionalidad
-   - `fix`: si la PR corrige bugs
-   - `perf`: si la PR mejora rendimiento
-   
-2. **Identifica el scope**: nombre exacto del módulo funcional predominante (ej: `products`, `users`, `inventory`)
+**Delega completamente las reglas de redacción al skill `create-commit`**: lee el skill antes de generar el mensaje y aplica todas sus reglas (frase nominal, minúscula, sin punto final, máximo 72 caracteres, backticks, scope, párrafos continuos, idioma español, doble `-m`, etc.).
 
-3. **Redacta la descripción** (máximo 72 caracteres):
-   - Frase nominal en español (qué es el cambio, no qué hacer)
-   - Minúscula al inicio (salvo siglas o nombres en backticks)
-   - Sin punto final
-   - Backticks para código, endpoints, rutas
+**Nota sobre tipos permitidos**: en el contexto de squash merge de una PR, el tipo de commit se elige según la naturaleza predominante del cambio. Si el cambio es funcional (nueva capacidad, corrección de bug, mejora de rendimiento), usa `feat`, `fix` o `perf`. Si el cambio predominante es de otra naturaleza (refactorización, mantenimiento, documentación, etc.), usa el tipo apropiado (`refactor`, `chore`, `docs`, etc.). Si el cambio incluye breaking changes (cambios en endpoints, eliminación de campos, renombres de parámetros), usa el marcador `!` y el footer `BREAKING CHANGE:` según las reglas del skill `create-commit`.
 
-4. **Redacta el cuerpo** (si aporta contexto):
-   - Párrafo descriptivo continuo explicando propósito e impacto
-   - No inicies con listas
-   - Párrafos como líneas continuas (salto solo al final de oración completa)
-   - Backticks para identificadores técnicos
-
-5. **Construye el comando**:
-   ```bash
-   git commit -m '<tipo>(<scope>): <descripción>' -m '<cuerpo>'
-   ```
-
-**Ejemplo:**
-```bash
-git commit -m 'feat(products): endpoint de creación de productos (`POST /products`)' -m 'Implementación completa del endpoint para crear productos con validación de datos y persistencia en base de datos. Incluye verificación de unicidad de nombre y respuestas estructuradas según convenciones del proyecto.'
-```
+**Ejemplo de flujo:**
+1. Lee el skill `create-commit`
+2. Determina el tipo según la naturaleza predominante del cambio (`feat`, `fix`, `perf`, `refactor`, `chore`, etc.)
+3. Identifica el scope (módulo funcional dominante)
+4. Redacta descripción y cuerpo siguiendo todas las reglas
+5. Construye el comando con doble `-m` y comillas simples
 
 ### Paso 5: Devolver resultado
 
 Entrega en este orden:
-1. **Contenido de la PR**: markdown completo listo para copiar-pegar en la descripción
+1. **Contenido de la PR**: markdown completo dentro de un **bloque de código fenced** (` ```markdown ... ``` `) para que sea texto plano copiable. No lo renderices como markdown en el chat; debe ir dentro del bloque de código para que al copiar-pegar en GitHub las checkboxes y el formato se preserven correctamente
 2. **Comando de commit**: el comando `git commit` para squash merge, en un bloque de código separado
 
 No agregues explicaciones adicionales fuera de estos dos elementos.
@@ -150,16 +133,10 @@ No agregues explicaciones adicionales fuera de estos dos elementos.
 ## Contrato de Salida
 
 Al aplicar este skill:
-1. Devuelve contenido markdown completo siguiendo `.github/pull_request_template.md`
+1. Devuelve el contenido de la PR **dentro de un bloque de código fenced** (` ```markdown ... ``` `), nunca como markdown renderizado en el chat. Esto garantiza que al copiar-pegar en GitHub el texto plano se preserve correctamente, incluyendo las checkboxes
 2. Todas las secciones completadas (sin comentarios placeholder)
-3. Cajas marcadas apropiadamente con `[x]` o `[ ]`
+3. Cajas marcadas apropiadamente como texto plano: `- [x]` (marcada) o `- [ ]` (desmarcada) — formato exacto con guión, espacio, corchete, contenido, corchete
 4. Descripciones claras y concisas en español neutro/profesional
 5. Basado ÚNICAMENTE en información de mensajes de commit
-6. Listo para copiar-pegar directamente en la PR
-7. **Incluye el comando de commit para squash merge** al final, siguiendo las reglas de `create-commit`:
-   - Tipo: `feat`, `fix` o `perf` según el cambio predominante
-   - Scope: nombre exacto del módulo funcional afectado
-   - Descripción: frase nominal en español, minúscula, sin punto final, máximo 72 caracteres
-   - Body: párrafo descriptivo continuo (no listas al inicio), explicando propósito e impacto
-   - Backticks para identificadores de código, endpoints, rutas
-   - Formato: `git commit -m '<asunto>' -m '<cuerpo>'` con comillas simples
+6. Listo para copiar-pegar directamente en la PR desde el bloque de código
+7. **Incluye el comando de commit para squash merge** al final, en su propio bloque de código. **Delega todas las reglas al skill `create-commit`**: léelo y aplica todas sus reglas de redacción (frase nominal, minúscula, sin punto final, máximo 72 caracteres, backticks, scope del módulo funcional dominante, párrafos continuos, doble `-m`, comillas simples, idioma español). El tipo de commit se elige según la naturaleza predominante del cambio: `feat`/`fix`/`perf` para cambios funcionales, o el tipo apropiado (`refactor`, `chore`, `docs`, etc.) para otros cambios. Si hay breaking changes, aplica el marcador `!` y el footer `BREAKING CHANGE:` según las reglas del skill

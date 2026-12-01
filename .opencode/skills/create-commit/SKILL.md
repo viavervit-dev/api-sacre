@@ -28,7 +28,7 @@ NO apliques este skill para:
 4. **Máximo 72 caracteres** en la descripción (contando backticks)
 5. **Backticks** obligatorios para: librerías, funciones, clases, rutas de ficheros, directorios y endpoints
 6. **Scope obligatorio** en commits finales (`feat`, `fix`, `perf`); opcional en los demás
-7. **`feat`, `fix`, `perf` reservados** exclusivamente para el squash merge final
+7. **`feat`, `fix`, `perf` reservados** para squash merge con cambios funcionales; si el cambio predominante es de otra naturaleza (refactorización, mantenimiento, etc.), usa el tipo apropiado incluso en squash merge
 8. **Usa `add`** para todos los commits intermedios de desarrollo
 9. **Scope = nombre exacto del módulo funcional** (`quote_generator`, `settings`), nunca capas técnicas (`routers`, `services`, `dto`)
 10. **Analiza SOLO Staged Changes**: antes de proponer cualquier mensaje, revisa los cambios en staging area con `git diff --cached` y base el mensaje EXCLUSIVAMENTE en esos cambios, ignorando archivos no stageados
@@ -168,7 +168,7 @@ Cuando el cambio requiera contexto adicional, incluye un cuerpo explicativo usan
 
 Este proyecto usa **squash merge** para integrar Pull Requests hacia `development`. Los commits de una rama se combinan en un único commit al fusionar.
 
-**`feat`, `fix` y `perf` están reservados** para el commit final del squash merge, ya que impactan directamente el versionado semántico.
+**`feat`, `fix` y `perf` están reservados** para el squash merge final, ya que impactan directamente el versionado semántico. Sin embargo, si el cambio predominante es una refactorización, corrección de estilo, mantenimiento u otro tipo que no encaje en esas tres categorías, usa el tipo apropiado (`refactor`, `style`, `chore`, etc.) incluso en el squash merge. Los breaking changes se indican con el marcador `!` y el footer `BREAKING CHANGE` independientemente del tipo de commit.
 
 **Ejemplo de flujo:**
 ```txt
@@ -181,7 +181,11 @@ add(products): middleware de validación de entrada
 test(products): tests unitarios y de integración
 
 # Al hacer squash merge (mensaje final del PR)
+# Usa feat/fix/perf si el cambio es funcional
 feat(products): endpoint de creación de productos (`POST /products`)
+
+# Usa el tipo apropiado si el cambio predominante es de otra naturaleza
+refactor(orders)!: generalización de `orders` y nuevo modelo de precios
 ```
 
 ## Tipos de Commit
@@ -418,7 +422,7 @@ Si el cambio se realizó exclusivamente en `src/api/modules/quote_generator/rout
 
 ## Breaking Change
 
-Cuando un cambio rompe la compatibilidad, usa la nota **BREAKING CHANGE**. Esto implica incrementos de **versión mayor** en versionado semántico.
+Cuando un cambio rompe la compatibilidad con contratos previos de la API, usa la nota **BREAKING CHANGE**. Esto implica incrementos de **versión mayor** en versionado semántico y es crítico para que los consumidores de la API sepan exactamente qué ajustes deben realizar.
 
 ### Regla Decisiva
 
@@ -430,22 +434,51 @@ Añade `BREAKING CHANGE` si y solo si el cambio exige alguna de estas tres cosas
 | La forma, nombre o semántica de una API/contrato cambió | Renombrar campos de respuesta |
 | Se eliminó o reemplazó un comportamiento/endpoint | Eliminar endpoint deprecado |
 
-### Cómo Indicarlo
+### Cómo Documentarlo (OBLIGATORIO)
 
-1. **Footer del commit:** Siempre agrega `BREAKING CHANGE: <explicación>`
-2. **Marca el asunto con `!`:** (opcional pero recomendable) `feat(api)!: Cambio en estructura de respuesta`
-3. **Incluye en el body:** Explicación corta del cambio y en el footer instrucciones de migración detalladas
+El footer `BREAKING CHANGE` debe ser **claro, preciso y accionable** para los consumidores de la API. No es solo una nota técnica, es una guía de migración.
+
+**Estructura del footer:**
+
+1. **Párrafo introductorio**: texto narrativo continuo que describe qué cambió, qué se eliminó o reemplazó, y qué se agregó. Este párrafo complementa los pasos de migración dando contexto general del breaking change. No uses etiquetas rígidas como "Antes:", "Después:", "Impacto:". Escribe como texto fluido.
+2. **Pasos de migración**: lista numerada con acciones concretas que el consumidor debe realizar. Cada paso debe ser preciso: especifica el endpoint exacto (método HTTP + ruta), el campo o parámetro afectado, y la acción requerida.
+
+**Reglas de precisión para los pasos de migración:**
+- Nombra el endpoint exacto con método HTTP y ruta: `GET /orders/`, `GET /orders/{order_id}/`, `POST /inventory/wholesaler-products/`
+- Nombra el campo o parámetro exacto entre backticks
+- Describe la acción concreta: renombrar, eliminar, reemplazar, actualizar
+- Si un cambio afecta múltiples endpoints, especifica cada uno
+
+**Formato:**
+```txt
+BREAKING CHANGE: <texto narrativo continuo describiendo qué cambió, qué se eliminó, qué se agregó, y el impacto general en consumidores>.
+Pasos de migración:
+1. <acción concreta en endpoint específico>
+2. <acción concreta en endpoint específico>
+```
+
+### Ejemplo Completo
 
 ```txt
-feat(api)!: cambio en estructura de respuesta del endpoint `/usuarios`
+feat(orders)!: generalización de `orders` y nuevo modelo de precios de `inventory`
 
-Unificación de nomenclatura de campos y eliminación de wrappers de metadata.
+Generalización del módulo de órdenes que eleva la estructura de compra al nivel superior del módulo, moviendo endpoints de `/orders/purchase/` a `/orders/`, unificando la terminología de "orden de compra" a "orden", y simplificando los DTOs de listado. Refactorización del modelo de precios del inventario que invierte el flujo para que el usuario ingrese el precio de venta con IVA y el sistema calcule el precio neto, eliminando `profit_margin` y `exclusive`, y agregando `price_neto`, `price_sale`, `tax_amount`, `discount` y `discount_amount` en productos de mayorista.
 
-BREAKING CHANGE: el campo `id_usuario` pasa a llamarse `userId`.
+BREAKING CHANGE: los endpoints de órdenes se reubican de `/orders/purchase/` a `/orders/`, el parámetro de ruta cambia de `purchase_order_id` a `order_id`, el campo `customer` en el listado pasa de ser un objeto con datos fiscales a un string con solo el nombre, el campo `payment_data` se elimina del listado de órdenes, y en productos de mayorista se eliminan los campos `profit_margin` y `exclusive` reemplazados por `price_neto`, `price_sale`, `tax_amount`, `discount` y `discount_amount`.
 Pasos de migración:
-1. Actualizar cliente para leer `userId` en lugar de `id_usuario`.
-2. Recompilar y desplegar cliente X antes de desplegar servicio Y.
+1. Reemplazar todas las llamadas de `/orders/purchase/` a `/orders/` en los métodos `GET`, `POST`, `PUT`, `PATCH` y `DELETE`.
+2. Renombrar el parámetro de ruta `purchase_order_id` a `order_id` en `GET /orders/{order_id}/`.
+3. Ajustar la lectura del campo `customer` en la respuesta de `GET /orders/`: ahora retorna un string con el nombre del cliente en lugar de un objeto con datos fiscales.
+4. Eliminar la dependencia del campo `payment_data` en la respuesta de `GET /orders/`.
+5. En la integración con productos de mayorista (`GET /inventory/wholesaler-products/`, `POST /inventory/wholesaler-products/`): eliminar uso de `profit_margin` y `exclusive`, y usar los nuevos campos de precio (`price_neto`, `price_sale`, `tax_amount`) y descuentos (`discount`, `discount_amount`).
 ```
+
+### Reglas Adicionales
+
+- **Marca el asunto con `!`**: después del tipo/scope, añade `!` para señalar visualmente el breaking change (ej: `feat(api)!:`)
+- **Sé específico**: evita descripciones vagas como "cambios en la API" o "estructura modificada". Nombra endpoints, campos y parámetros exactos
+- **Incluye todos los cambios relevantes**: si hay múltiples breaking changes en el mismo commit, lista todos en el footer
+- **Prioriza la claridad**: el consumidor debe poder leer el footer y saber exactamente qué ajustar sin necesidad de leer el código o el diff
 
 ## Errores Comunes
 
@@ -547,7 +580,7 @@ Al generar un mensaje de commit:
 5. La descripción NO termina con punto
 6. Los conceptos de código van entre backticks
 7. El scope es el nombre exacto del módulo funcional
-8. `feat`/`fix`/`perf` solo en squash merge final
+8. `feat`/`fix`/`perf` para squash merge funcional; otros tipos según la naturaleza del cambio
 9. El cuerpo (si existe) inicia con párrafo descriptivo, no con lista
 10. **Párrafos continuos**: no insertes saltos de línea a mitad de oración dentro del cuerpo; solo salta al final de una oración completa
 11. **Idioma español obligatorio** en descripción y cuerpo (identificadores de código en backticks mantienen su idioma original)
