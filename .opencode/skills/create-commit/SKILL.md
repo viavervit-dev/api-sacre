@@ -34,7 +34,7 @@ NO apliques este skill para:
 10. **Analiza SOLO Staged Changes**: antes de proponer cualquier mensaje, revisa los cambios en staging area con `git diff --cached` y base el mensaje EXCLUSIVAMENTE en esos cambios, ignorando archivos no stageados
 11. **Idioma español obligatorio**: todos los mensajes de commit (descripción y cuerpo) se escriben en español. Solo los identificadores de código (nombres de clases, funciones, rutas, librerías) se mantienen en su idioma original dentro de backticks
 12. **Doble `-m` para subject y body**: ejecuta siempre `git commit -m '<asunto>' -m '<cuerpo>'` con dos flags separados, nunca un solo `-m` con saltos de línea embebidos. Git combina ambos automáticamente con la línea en blanco entre subject y body
-13. **Párrafos continuos sin saltos innecesarios**: dentro del cuerpo, no insertes saltos de línea a mitad de una oración o párrafo. Escribe cada párrafo como una línea continua y solo salta a la siguiente línea al final de una oración completa (punto final). Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
+13. **Cuerpo compacto**: el cuerpo es un solo párrafo breve (2-4 oraciones) o un párrafo seguido de una o más listas si mejora la legibilidad, nunca dos o más párrafos separados sin lista entre ellos. No insertes saltos de línea a mitad de una oración. Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
 
 ## Pasos de Ejecución
 
@@ -56,12 +56,24 @@ NO apliques este skill para:
    - Qué líneas se agregaron/modificaron/eliminaron
    - Qué funcionalidad o cambio representan esos archivos específicos
 
-3. **NO considerar cambios no stageados**:
+3. **Clasificar cambios por capas internamente (OBLIGATORIO)**:
+   Después de revisar el diff, clasifica cada archivo modificado en una o más de estas capas para comprender la naturaleza completa de los cambios:
+   - **Modelos**: definiciones de tablas, columnas, constraints
+   - **DTOs**: esquemas de entrada/salida, validaciones
+   - **Servicios**: lógica de negocio, cálculos, reglas de dominio
+   - **Repositorios**: consultas, ordenamiento, paginación
+   - **Routers/Controladores**: endpoints, dependencias, respuestas
+   - **Constantes**: límites, documentación de campos, mensajes de error
+   - **Otros**: configuración, utilidades, tests, scripts
+
+   Esta clasificación es SOLO una herramienta de análisis interno para que entiendas qué cambió y por qué antes de redactar. NO debes volcar literalmente la lista de capas en el cuerpo del commit (evita estructuras como "• **Modelos**: ..., • **DTOs**: ..., • **Servicios**: ..."). El cuerpo debe ser una descripción narrativa y coherente del cambio, como si se lo explicaras a otro desarrollador. Si una lista ayuda a la legibilidad (por ejemplo, para enumerar pasos de migración, endpoints afectados o cambios concretos), úsala, pero organízala alrededor de lo que el cambio logra, no de las capas técnicas que tocó.
+
+4. **NO considerar cambios no stageados**:
    - Ignorar archivos modificados que no están en staging
    - El mensaje debe reflejar EXACTAMENTE lo que se va a commitear
    - Si hay cambios no stageados que también deberían commitearse, mencionarlo al usuario
 
-4. **Basar el mensaje en el análisis**:
+5. **Basar el mensaje en el análisis**:
    - Tipo de commit según lo que realmente cambió
    - Scope según el módulo funcional afectado
    - Descripción precisa de los cambios staged
@@ -136,9 +148,11 @@ docs: actualización de guía de commits en `workflow/create_commit.md`
 Cuando el cambio requiera contexto adicional, incluye un cuerpo explicativo usando un segundo `-m` separado.
 
 **Reglas del cuerpo:**
-- Inicia con **texto descriptivo continuo** (1-2 párrafos breves) que explique propósito, impacto y alcance
-- **Cada párrafo es una línea continua**: no insertes saltos de línea a mitad de oración. Solo salta de línea al final de una oración completa (después de un punto final)
-- Después del párrafo, puedes añadir listas (`- ...`) o enumeraciones (`1. ...`) si aportan claridad
+- Escribe un **texto narrativo y coherente** que explique el propósito, impacto y alcance del cambio, como si se lo explicaras a otro desarrollador
+- El cuerpo puede ser **un solo párrafo breve** (2-4 oraciones) o **un párrafo seguido de una o más listas** si eso mejora la legibilidad. NUNCA dos o más párrafos separados sin lista entre ellos
+- **La clasificación por capas es solo para tu análisis interno**, NO para estructurar el cuerpo. Evita listas del tipo "• **Modelos**: ..., • **DTOs**: ..., • **Servicios**: ..." que simplemente enumeran capas técnicas
+- Si usas una lista, organízala alrededor de **lo que el cambio logra** (endpoints afectados, pasos de migración, cambios funcionales concretos), no de las capas técnicas que tocó
+- **Cada párrafo es una línea continua**: no insertes saltos de línea a mitad de oración. Solo salta de línea al final de una oración completa (después de un punto final). Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
 - NO inicies directamente con listas sin contexto introductorio
 - NO menciones nombres de clases internas, métodos privados o tecnicismos de bajo nivel
 - SÍ menciona capacidades funcionales o de dominio
@@ -146,9 +160,12 @@ Cuando el cambio requiera contexto adicional, incluye un cuerpo explicativo usan
 
 | ❌ A evitar en el cuerpo | ✅ Recomendado en el cuerpo |
 |--------------------------|----------------------------|
-| Solo listas de viñetas sin párrafo introductorio | Párrafo narrativo inicial, seguido opcionalmente de lista |
+| Lista de capas: "• **Modelos**: ..., • **DTOs**: ..." | Narrativa coherente: "Se reemplaza `date_joined` por `created_at` en todos los modelos, añadiendo `updated_at` con trigger automático..." |
+| Dos o más párrafos separados sin lista | Un solo párrafo breve, o un párrafo seguido de una o más listas |
+| Solo listas de viñetas sin párrafo introductorio | Párrafo narrativo inicial, seguido opcionalmente de lista organizada por funcionalidad |
 | Nombres de clases internas (`UploadFileService`, `process_file()`) | Capacidades funcionales ("servicio de procesamiento") |
 | Explicaciones hiper-técnicas de bajo nivel | Explicaciones claras sobre valor aportado, robustez, rendimiento |
+| "se ajusta el cálculo de precios" (omiso) | "se ajusta la lógica de cálculo de precios en los servicios de creación y actualización" |
 
 ### Reglas de Redacción
 
@@ -517,6 +534,8 @@ Pasos de migración:
 - ❌ **Omitir backticks en código:** Envuelve librerías, funciones, clases, rutas entre backticks
 - ❌ **Exceder 72 caracteres:** Mantén la descripción concisa
 - ❌ **Terminar con punto:** No uses puntuación final
+- ❌ **Estructurar el cuerpo como lista de capas:** Evita cosas como "• **Modelos**: ..., • **DTOs**: ..., • **Servicios**: ...". La clasificación por capas es solo para tu análisis interno. El cuerpo debe ser una narrativa coherente que explique qué se hizo y por qué, organizada alrededor de lo que el cambio logra (funcionalidad, endpoints afectados, migración), no de las capas técnicas que tocó
+- ❌ **Omitir cambios significativos:** Si en tu análisis interno detectaste cambios importantes en servicios, repositorios u otras capas, no los omitas en el cuerpo con referencias vagas como "se ajustan los cálculos". Menciónalos explícitamente dentro de la narrativa
 - ❌ **Ejecutar sin confirmación:** Nunca ejecutes `git commit` sin mostrar el mensaje y esperar aprobación del usuario
 
 ## Contrato de Salida
@@ -581,6 +600,6 @@ Al generar un mensaje de commit:
 6. Los conceptos de código van entre backticks
 7. El scope es el nombre exacto del módulo funcional
 8. `feat`/`fix`/`perf` para squash merge funcional; otros tipos según la naturaleza del cambio
-9. El cuerpo (si existe) inicia con párrafo descriptivo, no con lista
+9. El cuerpo (si existe) es **un solo párrafo** o **un párrafo seguido de listas**, nunca dos o más párrafos separados sin lista entre ellos
 10. **Párrafos continuos**: no insertes saltos de línea a mitad de oración dentro del cuerpo; solo salta al final de una oración completa
 11. **Idioma español obligatorio** en descripción y cuerpo (identificadores de código en backticks mantienen su idioma original)
