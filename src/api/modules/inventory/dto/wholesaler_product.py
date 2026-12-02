@@ -71,12 +71,12 @@ class CreateWholesalerProductDTO(BaseModel):
         },
     )
     price_sale: Decimal = Field(
-        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
-        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
-        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
-        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
+        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE,
+        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE,
+        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_DIGITS,
+        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_DECIMAL_PLACES,
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
-        examples=[Decimal(value="10.50")],
+        examples=[Decimal("10.50")],
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.GREATER_THAN_EQUAL,
@@ -103,6 +103,18 @@ class CreateWholesalerProductDTO(BaseModel):
                 DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
                 DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
+            ]
+        },
+    )
+    vat_included: bool = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+        json_schema_extra={
+            "x-validation-errors": [
+                DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.BOOL_TYPE,
+                DTOValidationErrorMessages.BOOL_PARSING,
             ]
         },
     )
@@ -167,17 +179,18 @@ class UpdateWholesalerProductDTO(BaseModel):
         default=None,
     )
     price_sale: Decimal | None = Field(
-        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
-        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
-        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
-        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
+        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE,
+        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE,
+        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_DIGITS,
+        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_DECIMAL_PLACES,
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
-        examples=[Decimal(value="10.50")],
+        examples=[Decimal("10.50")],
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.GREATER_THAN_EQUAL,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 DTOValidationErrorMessages.LESS_THAN_EQUAL,
+                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
                 DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
             ]
@@ -202,11 +215,24 @@ class UpdateWholesalerProductDTO(BaseModel):
         },
         default=None,
     )
+    vat_included: bool | None = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+        json_schema_extra={
+            "x-validation-errors": [
+                DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.BOOL_TYPE,
+                DTOValidationErrorMessages.BOOL_PARSING,
+            ]
+        },
+        default=None,
+    )
 
 
 class WholesalerProductAdminDTO(BaseModel):
     """
-    Esquema de salida con la información administrativa de un producto para cliente mayorista.
+    Esquema de salida con el detalle de un producto de clientes mayoristas para administradores.
     """
 
     id: UUID = Field(
@@ -221,10 +247,6 @@ class WholesalerProductAdminDTO(BaseModel):
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
     )
-    description_short: str = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
-        examples=["Rosario hecho a mano con cuentas de madera."],
-    )
     description_long: str = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
         examples=[
@@ -238,7 +260,7 @@ class WholesalerProductAdminDTO(BaseModel):
     )
     price_sale: Decimal = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
-        examples=[Decimal(value="15.00")],
+        examples=[Decimal(value="10.50")],
     )
     discount: Decimal = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
@@ -256,14 +278,18 @@ class WholesalerProductAdminDTO(BaseModel):
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS,
         examples=[True, False],
     )
-    date_joined: datetime = Field(
+    vat_included: bool = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+    )
+    created_at: datetime = Field(
         description="Fecha y hora de creación del producto.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
     )
 
 
 class WholesalerProductSummaryDTO(BaseModel):
-    """Esquema de salida con la información resumida de un producto para cliente mayorista."""
+    """Esquema de salida con la información resumida de un producto de cliente mayorista."""
 
     id: UUID = Field(
         description="Identificador único (UUID v4).",
@@ -283,9 +309,13 @@ class WholesalerProductSummaryDTO(BaseModel):
     )
     price_sale: Decimal = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
-        examples=[Decimal(value="15.00")],
+        examples=[Decimal(value="10.50")],
     )
     status: bool = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.STATUS,
+        examples=[True, False],
+    )
+    vat_included: bool = Field(
+        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
         examples=[True, False],
     )

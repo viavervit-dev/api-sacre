@@ -1,3 +1,4 @@
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi.exceptions import RequestValidationError
@@ -77,13 +78,29 @@ class CreateService(FinancialCalculationsMixin):
         product_data = data.model_dump()
         product_data["status"] = True
 
-        # Calcular el precio neto a partir del precio de venta (IVA incluido)
-        product_data["price_neto"] = self.calculate_price_neto(
-            price_sale=product_data["price_sale"],
-        )
-
-        # Calcular el monto del IVA
-        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_neto"])
+        # Calcular la información comercial del producto según si el precio de venta incluye IVA
+        if product_data["vat_included"]:
+            product_data["price_neto"] = self.calculate_price_neto(
+                price_sale=product_data["price_sale"],
+            )
+            product_data["discount_amount"] = self.calculate_discount_amount(
+                amount=product_data["price_neto"],
+                discount=product_data["discount"],
+            )
+            product_data["price_neto"] = (
+                product_data["price_neto"] - product_data["discount_amount"]
+            )
+            product_data["tax_amount"] = product_data["price_sale"] - product_data["price_neto"]
+        else:
+            product_data["price_neto"] = product_data["price_sale"]
+            product_data["discount_amount"] = self.calculate_discount_amount(
+                amount=product_data["price_neto"],
+                discount=product_data["discount"],
+            )
+            product_data["price_neto"] = (
+                product_data["price_neto"] - product_data["discount_amount"]
+            )
+            product_data["tax_amount"] = Decimal(value="0.0")
 
         return await self.__wholesaler_product_repo.create_product(
             wholesaler_id=wholesaler_id,

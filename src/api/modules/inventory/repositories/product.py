@@ -48,7 +48,7 @@ class ProductRepository(IProductRepository):
         stmt = (
             select(Product)
             .where(Product.status == True)  # noqa: E712
-            .order_by(Product.date_joined.desc())
+            .order_by(Product.created_at.desc())
             .offset(offset)
             .limit(limit)
         )
@@ -70,7 +70,7 @@ class ProductRepository(IProductRepository):
             return [], 0
 
         # Paginación y ordenamiento
-        stmt = select(Product).order_by(Product.date_joined.desc()).offset(offset).limit(limit)
+        stmt = select(Product).order_by(Product.created_at.desc()).offset(offset).limit(limit)
         result = await self.__db.scalars(stmt)
 
         return result.all(), total_items

@@ -4,16 +4,12 @@ from fastapi import APIRouter, Depends, Query, status
 
 from src.api.common.constants import PAGINATION_LIMIT_DESCRIPTION, PAGINATION_OFFSET_DESCRIPTION
 from src.api.common.response import PaginatedData, PaginationMeta, Response
-from src.api.common.schema import (
-    response_scheme_401,
-    response_scheme_403,
-    response_scheme_503,
-)
+from src.api.common.schema import response_scheme_401, response_scheme_403, response_scheme_503
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.jwt.authorization import UserOptionalPermissionChecker
 from src.api.modules.auth.models import User
 from src.api.modules.inventory.dependencies.categories import GetListServiceDep
-from src.api.modules.inventory.dto.categories import CategoryAdminDTO, CategoryBasicDTO
+from src.api.modules.inventory.dto.categories import CategorySummaryDTO
 from src.api.modules.inventory.models import Category
 from src.api.settings.parameters import api_parameters
 
@@ -36,12 +32,12 @@ require_admin = UserOptionalPermissionChecker(
     responses={
         status.HTTP_200_OK: {
             "description": "**(OK)** Lista de categorías de productos obtenida exitosamente.",
-            "model": Response[PaginatedData[CategoryAdminDTO | CategoryBasicDTO]],
+            "model": Response[PaginatedData[CategorySummaryDTO]],
             "content": {
                 "application/json": {
                     "examples": {
                         "response_1": {
-                            "summary": "Existen categorías - Datos privados",
+                            "summary": "Existen categorías",
                             "value": {
                                 "success": True,
                                 "pagination": True,
@@ -52,15 +48,11 @@ require_admin = UserOptionalPermissionChecker(
                                             "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                                             "name": "Rosarios",
                                             "description": "Categoría de rosarios de madera.",
-                                            "product_count": 52,
-                                            "status": True,
                                         },
                                         {
                                             "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                                             "name": "Joyas",
                                             "description": "Categoría de joyas de plata.",
-                                            "product_count": 15,
-                                            "status": False,
                                         },
                                     ],
                                     "meta": {
@@ -72,29 +64,6 @@ require_admin = UserOptionalPermissionChecker(
                             },
                         },
                         "response_2": {
-                            "summary": "Existen categorías - Datos públicos",
-                            "value": {
-                                "success": True,
-                                "pagination": True,
-                                "message": "Lista de categorías de productos obtenida exitosamente.",  # noqa
-                                "data": {
-                                    "items": [
-                                        {
-                                            "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                                            "name": "Rosarios",
-                                            "description": "Categoría de rosarios de madera.",
-                                            "product_count": 52,
-                                        },
-                                    ],
-                                    "meta": {
-                                        "total": 1,
-                                        "offset": 0,
-                                        "limit": api_parameters.pagination_limit,
-                                    },
-                                },
-                            },
-                        },
-                        "response_3": {
                             "summary": "No existen categorías",
                             "value": {
                                 "success": True,
@@ -140,7 +109,7 @@ async def get_list_categories(
         le=api_parameters.pagination_limit,
         ge=1,
     ),
-) -> Response[PaginatedData[CategoryAdminDTO | CategoryBasicDTO]]:
+) -> Response[PaginatedData[CategorySummaryDTO]]:
     """
     Permite consultar el listado de categorías de productos con soporte para paginación y
     ordenamiento cronológico descendente. La información y los filtros aplicados se adaptan

@@ -256,5 +256,6 @@ def compare_check_constraints(
                         constraint_name=constraint_name,
                         table_name=table_name,
                         schema=schema,
+                        condition=db_constraints[constraint_name],
                     )
                 )

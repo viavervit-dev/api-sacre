@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.api.modules.users.constants.admin import ADMIN_CONSTANTS
@@ -16,6 +16,7 @@ class Admin(ModelBase):
 
     id: Mapped[UUID] = mapped_column(
         doc="Identificador único (UUID v4).",
+        server_default=text(text="gen_random_uuid()"),
         default=uuid4,
         primary_key=True,
         nullable=False,
@@ -36,9 +37,18 @@ class Admin(ModelBase):
         doc=ADMIN_CONSTANTS.Docs.LAST_NAMES_DESCRIPTION,
         nullable=False,
     )
-    date_joined: Mapped[datetime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        doc="Fecha y hora de la creación del registro.",
+        doc="Fecha y hora de creación del registro.",
         default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        doc="Fecha y hora de última modificación del registro.",
+        default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        onupdate=lambda: datetime.now(tz=UTC),
         nullable=False,
     )

@@ -21,6 +21,17 @@ class FinancialCalculationsMixin:
         )
 
     @staticmethod
+    def calculate_discount_amount(amount: Decimal, discount: Decimal) -> Decimal:
+        """Calcula el monto de descuento sobre un valor base y lo redondea a dos decimales."""
+
+        discount_amount = amount * discount
+
+        return discount_amount.quantize(
+            exp=TWO_DECIMAL_PLACES,
+            rounding=ROUND_HALF_UP,
+        )
+
+    @staticmethod
     def calculate_tax_amount(amount: Decimal) -> Decimal:
         """Calcula el monto del impuesto sobre un valor base y lo redondea a dos decimales."""
 

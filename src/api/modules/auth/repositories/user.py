@@ -105,7 +105,7 @@ class UserRepository(IUserRepository):
             return [], 0
 
         # Paginación y ordenamiento
-        stmt = select(User).order_by(User.date_joined.desc()).offset(offset).limit(limit)
+        stmt = select(User).order_by(User.created_at.desc()).offset(offset).limit(limit)
         stmt = stmt.filter_by(**filters)
 
         if role:

@@ -35,7 +35,7 @@ class OrderRepository(IOrderRepository):
                 defer(Order.product_data),
                 defer(Order.status_history),
             )
-            .order_by(Order.date_joined.desc())
+            .order_by(Order.created_at.desc())
             .offset(offset)
             .limit(limit)
         )

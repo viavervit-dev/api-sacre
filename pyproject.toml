@@ -94,6 +94,12 @@ type = "module"
 module = "ruff"
 options = "format REVISION_SCRIPT_FILENAME"
 
+[[tool.alembic.post_write_hooks]]
+name = "reorder_triggers"
+type = "exec"
+executable = "python"
+options = "alembic/triggers.py REVISION_SCRIPT_FILENAME"
+
 # === Mypy Configuration ===
 [tool.mypy]
 python_version = "3.14"
@@ -112,5 +118,9 @@ exclude = [
     "dist",
     "build",
     ".mypy_cache",
-    "alembic/*",
+    "alembic",
 ]
+
+[[tool.mypy.overrides]]
+module = "alembic.versions.*"
+ignore_errors = true

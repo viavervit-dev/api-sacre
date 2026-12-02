@@ -77,8 +77,8 @@ class UpdateCategoryDTO(BaseModel):
     )
 
 
-class CategoryBasicDTO(BaseModel):
-    """Esquema de salida con la información básica de una categoría para consulta general."""
+class CategoryAdminDTO(BaseModel):
+    """Esquema de salida con el detalle de una categoría para administradores."""
 
     id: UUID = Field(
         description="Identificador único (UUID v4).",
@@ -97,16 +97,33 @@ class CategoryBasicDTO(BaseModel):
             "personal como para regalo."
         ],
     )
-
-
-class CategoryAdminDTO(CategoryBasicDTO):
-    """Esquema de salida con información administrativa de una categoría para gestión interna."""
-
     status: bool = Field(
         description=CATEGORY_CONSTANTS.Docs.STATUS_DESCRIPTION,
         examples=[True, False],
     )
-    date_joined: datetime = Field(
+    created_at: datetime = Field(
         description="Fecha y hora de creación de la categoría.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
+    )
+
+
+class CategorySummaryDTO(BaseModel):
+    """Esquema de salida con la información resumida de una categoría."""
+
+    id: UUID = Field(
+        description="Identificador único (UUID v4).",
+        examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+    )
+    name: str = Field(
+        description=CATEGORY_CONSTANTS.Docs.NAME_DESCRIPTION,
+        examples=["Rosarios"],
+    )
+    description: str = Field(
+        description=CATEGORY_CONSTANTS.Docs.DESCRIPTION_DESCRIPTION,
+        examples=[
+            "Descubre nuestra colección de rosarios, elaborados con dedicación y pensados para "
+            "acompañarte en cada momento de oración y reflexión. Contamos con una amplia variedad "
+            "de diseños que combinan tradición, elegancia y calidad, ideales tanto para uso "
+            "personal como para regalo."
+        ],
     )

@@ -345,7 +345,7 @@ class ReadOrderDTO(BaseModel):
             }
         ],
     )
-    date_joined: datetime = Field(
+    created_at: datetime = Field(
         description="Fecha y hora de creación de la orden/transacción.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
     )
@@ -377,7 +377,7 @@ class ReadOrderSummaryDTO(BaseModel):
         description=ORDER_CONSTANTS.Docs.STATUS_DESCRIPTION,
         examples=OrderStatus.values(),
     )
-    date_joined: datetime = Field(
+    created_at: datetime = Field(
         description="Fecha y hora de creación de la orden/transacción.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
     )

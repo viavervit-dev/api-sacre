@@ -6,7 +6,17 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import UUID as SQLAlchemyUUID
-from sqlalchemy import CheckConstraint, DateTime, Index, Integer, Numeric, Sequence, String, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    Numeric,
+    Sequence,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -39,9 +49,9 @@ class Order(ModelBase):
     __tablename__ = "orders"
     __table_args__ = (
         Index(
-            "ix_orders_payment_data_date_joined",
+            "ix_orders_payment_data_created_at",
             text(text="(payment_data ->> 'description')"),
-            "date_joined",
+            "created_at",
         ),
         CheckConstraint(
             sqltext=f"subtotal > {SUBTOTAL_MIN_VALUE} AND subtotal <= {SUBTOTAL_MAX_VALUE}",
@@ -64,6 +74,7 @@ class Order(ModelBase):
 
     id: Mapped[UUID] = mapped_column(
         doc="Identificador único (UUID v4).",
+        server_default=text(text="gen_random_uuid()"),
         default=uuid4,
         primary_key=True,
         nullable=False,
@@ -139,9 +150,18 @@ class Order(ModelBase):
         doc=ORDER_CONSTANTS.Docs.UNITS_DESCRIPTION,
         nullable=False,
     )
-    date_joined: Mapped[datetime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        doc="Fecha y hora de la creación del registro.",
+        doc="Fecha y hora de creación del registro.",
         default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        doc="Fecha y hora de última modificación del registro.",
+        default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        onupdate=lambda: datetime.now(tz=UTC),
         nullable=False,
     )

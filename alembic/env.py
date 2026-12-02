@@ -1,4 +1,5 @@
 # ruff: noqa: F401
+# ruff: noqa: E402
 
 import asyncio
 import os
@@ -10,9 +11,10 @@ from typing import Any
 # Permite a Python encontrar módulos hermanos dentro de la carpeta alembic/
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import check_constraints  # noqa: E402
-import schemas  # noqa: E402
-import sequences  # noqa: E402
+import check_constraints
+import schemas
+import sequences
+import triggers
 from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, pool, text

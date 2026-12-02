@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.models import User
-from src.api.modules.inventory.dto.categories import CategoryAdminDTO, CategoryBasicDTO
+from src.api.modules.inventory.dto.categories import CategorySummaryDTO
 from src.api.modules.inventory.repositories.interfaces import ICategoryRepository
 
 
@@ -17,7 +17,7 @@ class GetListService:
         user: User | None,
         offset: int,
         limit: int,
-    ) -> tuple[Sequence[CategoryAdminDTO | CategoryBasicDTO], int]:
+    ) -> tuple[Sequence[CategorySummaryDTO], int]:
         """Obtiene una lista paginada de categorías según filtros y nivel de visibilidad."""
 
         if user and user.role == UserRoles.ADMINISTRATOR.value:
@@ -30,7 +30,7 @@ class GetListService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[CategoryBasicDTO], int]:
+    ) -> tuple[list[CategorySummaryDTO], int]:
         """
         Consulta y serializa los datos públicos de las categorías de productos correspondientes.
         """
@@ -46,7 +46,7 @@ class GetListService:
             return [], 0
 
         for category in categories:
-            dto = CategoryBasicDTO.model_construct(**category.to_dict())
+            dto = CategorySummaryDTO.model_construct(**category.to_dict())
             result.append(dto)
 
         return result, total_items
@@ -55,7 +55,7 @@ class GetListService:
         self,
         offset: int,
         limit: int,
-    ) -> tuple[list[CategoryAdminDTO], int]:
+    ) -> tuple[list[CategorySummaryDTO], int]:
         """
         Consulta y serializa los datos públicos y privados de las categorías de productos
         correspondientes.
@@ -72,7 +72,7 @@ class GetListService:
             return [], 0
 
         for category in categories:
-            dto = CategoryAdminDTO.model_construct(**category.to_dict())
+            dto = CategorySummaryDTO.model_construct(**category.to_dict())
             result.append(dto)
 
         return result, total_items
