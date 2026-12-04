@@ -90,10 +90,10 @@ class CreateProductDTO(BaseModel):
         },
     )
     price_sale: Decimal = Field(
-        ge=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
-        le=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
-        max_digits=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
-        decimal_places=PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
+        ge=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE,
+        le=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE,
+        max_digits=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_DIGITS,
+        decimal_places=PRODUCT_CONSTANTS.Limits.PRICE_SALE_DECIMAL_PLACES,
         description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
         examples=[Decimal("10.50")],
         json_schema_extra={
@@ -107,10 +107,10 @@ class CreateProductDTO(BaseModel):
             ]
         },
     )
-    stock_total: int = Field(
-        ge=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MIN_VALUE,
-        le=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MAX_VALUE,
-        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
+    stock: int = Field(
+        ge=PRODUCT_CONSTANTS.Limits.STOCK_MIN_VALUE,
+        le=PRODUCT_CONSTANTS.Limits.STOCK_MAX_VALUE,
+        description=PRODUCT_CONSTANTS.Docs.STOCK,
         examples=[100],
         json_schema_extra={
             "x-validation-errors": [
@@ -118,6 +118,18 @@ class CreateProductDTO(BaseModel):
                 DTOValidationErrorMessages.VALUE_ERROR,
                 DTOValidationErrorMessages.LESS_THAN_EQUAL,
                 DTOValidationErrorMessages.MISSING,
+            ]
+        },
+    )
+    vat_included: bool = Field(
+        description=PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+        json_schema_extra={
+            "x-validation-errors": [
+                DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.MISSING,
+                DTOValidationErrorMessages.BOOL_TYPE,
+                DTOValidationErrorMessages.BOOL_PARSING,
             ]
         },
     )
@@ -198,28 +210,29 @@ class UpdateProductDTO(BaseModel):
         },
         default=None,
     )
-    price_neto: Decimal | None = Field(
-        ge=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE,
-        le=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE,
-        max_digits=PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_DIGITS,
-        decimal_places=PRODUCT_CONSTANTS.Limits.PRICE_NETO_DECIMAL_PLACES,
-        description=PRODUCT_CONSTANTS.Docs.PRICE_NETO,
-        examples=[Decimal("10.55")],
+    price_sale: Decimal | None = Field(
+        ge=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE,
+        le=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE,
+        max_digits=PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_DIGITS,
+        decimal_places=PRODUCT_CONSTANTS.Limits.PRICE_SALE_DECIMAL_PLACES,
+        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
+        examples=[Decimal("10.50")],
         json_schema_extra={
             "x-validation-errors": [
                 DTOValidationErrorMessages.GREATER_THAN_EQUAL,
                 DTOValidationErrorMessages.VALUE_ERROR,
                 DTOValidationErrorMessages.LESS_THAN_EQUAL,
+                DTOValidationErrorMessages.MISSING,
                 DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
                 DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
             ]
         },
         default=None,
     )
-    stock_total: int | None = Field(
-        ge=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MIN_VALUE,
-        le=PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MAX_VALUE,
-        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
+    stock: int | None = Field(
+        ge=PRODUCT_CONSTANTS.Limits.STOCK_MIN_VALUE,
+        le=PRODUCT_CONSTANTS.Limits.STOCK_MAX_VALUE,
+        description=PRODUCT_CONSTANTS.Docs.STOCK,
         examples=[100],
         json_schema_extra={
             "x-validation-errors": [
@@ -230,10 +243,22 @@ class UpdateProductDTO(BaseModel):
         },
         default=None,
     )
+    vat_included: bool | None = Field(
+        description=PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+        json_schema_extra={
+            "x-validation-errors": [
+                DTOValidationErrorMessages.VALUE_ERROR,
+                DTOValidationErrorMessages.BOOL_TYPE,
+                DTOValidationErrorMessages.BOOL_PARSING,
+            ]
+        },
+        default=None,
+    )
 
 
-class ProductBasicDTO(BaseModel):
-    """Esquema de salida con la información básica de un producto para consulta general."""
+class ProductCustomerDTO(BaseModel):
+    """Esquema de salida con el detalle de un producto para clientes."""
 
     id: UUID = Field(
         description="Identificador único (UUID v4).",
@@ -246,10 +271,6 @@ class ProductBasicDTO(BaseModel):
     categories: list[str] = Field(
         description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
         examples=[["Rosarios", "Madera"]],
-    )
-    description_short: str = Field(
-        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_SHORT,
-        examples=["Rosario hecho a mano con cuentas de madera."],
     )
     description_long: str = Field(
         description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
@@ -276,32 +297,77 @@ class ProductBasicDTO(BaseModel):
         description=PRODUCT_CONSTANTS.Docs.STOCK_SALE,
         examples=[20],
     )
+    vat_included: bool = Field(
+        description=PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+    )
 
 
-class ProducAdminDTO(ProductBasicDTO):
-    """Esquema de salida con información administrativa de un producto para gestión interna."""
+class ProducAdminDTO(BaseModel):
+    """Esquema de salida con el detalle de un producto para administradores."""
 
+    id: UUID = Field(
+        description="Identificador único (UUID v4).",
+        examples=["3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+    )
+    name: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.NAME,
+        examples=["Rosario de madera"],
+    )
+    categories: list[str] = Field(
+        description=PRODUCT_CONSTANTS.Docs.CATEGORIES,
+        examples=[["Rosarios", "Madera"]],
+    )
+    description_long: str = Field(
+        description=PRODUCT_CONSTANTS.Docs.DESCRIPTION_LONG,
+        examples=[
+            "Este rosario está fabricado a mano utilizando madera de alta calidad, ideal para "
+            "orar en el día a día. Cuenta con un diseño elegante y tradicional."
+        ],
+    )
+    images: list[str] = Field(
+        description=PRODUCT_CONSTANTS.Docs.IMAGES,
+        examples=[
+            [
+                "https://example.com/image1.jpg",
+                "https://example.com/image2.jpg",
+                "https://example.com/image3.jpg",
+            ]
+        ],
+    )
     price_neto: Decimal = Field(
         description=PRODUCT_CONSTANTS.Docs.PRICE_NETO,
+        examples=[Decimal("15.00")],
+    )
+    price_sale: Decimal = Field(
+        description=PRODUCT_CONSTANTS.Docs.PRICE_SALE,
         examples=[Decimal("10.50")],
     )
     tax_amount: Decimal = Field(
         description=PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
         examples=[Decimal("0.16")],
     )
-    stock_total: int = Field(
-        description=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
+    stock: int = Field(
+        description=PRODUCT_CONSTANTS.Docs.STOCK,
         examples=[100],
     )
     stock_hand: int = Field(
         description=PRODUCT_CONSTANTS.Docs.STOCK_HAND,
         examples=[80],
     )
+    stock_sale: int = Field(
+        description=PRODUCT_CONSTANTS.Docs.STOCK_SALE,
+        examples=[20],
+    )
     status: bool = Field(
         description=PRODUCT_CONSTANTS.Docs.STATUS,
         examples=[True, False],
     )
-    date_joined: datetime = Field(
+    vat_included: bool = Field(
+        description=PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
+    )
+    created_at: datetime = Field(
         description="Fecha y hora de creación del producto.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
     )
@@ -343,4 +409,8 @@ class ProductSummaryDTO(BaseModel):
     stock_sale: int = Field(
         description=PRODUCT_CONSTANTS.Docs.STOCK_SALE,
         examples=[20],
+    )
+    vat_included: bool = Field(
+        description=PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        examples=[True, False],
     )

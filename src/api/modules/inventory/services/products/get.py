@@ -4,7 +4,7 @@ from src.api.common.exceptions import DomainRuleViolation, ResourceNotFound
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.models import User
 from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
-from src.api.modules.inventory.dto.products import ProducAdminDTO, ProductBasicDTO
+from src.api.modules.inventory.dto.products import ProducAdminDTO, ProductCustomerDTO
 from src.api.modules.inventory.repositories.interfaces import IProductRepository
 
 
@@ -18,7 +18,7 @@ class GetService:
         self,
         user: User | None,
         product_id: UUID,
-    ) -> ProducAdminDTO | ProductBasicDTO:
+    ) -> ProducAdminDTO | ProductCustomerDTO:
         """
         Obtiene el detalle de un producto según el nivel de visibilidad del usuario solicitante.
 
@@ -40,6 +40,6 @@ class GetService:
             if not product_status:
                 raise DomainRuleViolation(message=PRODUCT_CONSTANTS.Errors.PRODUCT_NOT_AVAILABLE)
 
-            return ProductBasicDTO.model_construct(**product.to_dict())
+            return ProductCustomerDTO.model_construct(**product.to_dict())
 
         return ProducAdminDTO.model_construct(**product.to_dict())

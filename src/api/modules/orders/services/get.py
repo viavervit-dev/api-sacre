@@ -1,12 +1,7 @@
 from uuid import UUID
 
 from src.api.common.exceptions import ResourceNotFound
-from src.api.modules.orders.dto.order import (
-    ReadCustomerDataDTO,
-    ReadOrderDTO,
-    ReadPaymentDataDTO,
-    ReadProductDataDTO,
-)
+from src.api.modules.orders.dto.order import ReadCustomerDataDTO, ReadOrderDTO, ReadProductDataDTO
 from src.api.modules.orders.repositories.interfaces import IOrderRepository
 
 
@@ -34,11 +29,9 @@ class GetService:
         order_data = order.to_dict()
         customer_data = order_data.pop("customer_data")
         product_data = order_data.pop("product_data")
-        payment_data = order_data.pop("payment_data")
 
         return ReadOrderDTO.model_construct(
             **order_data,
             customer_data=ReadCustomerDataDTO.model_construct(**customer_data),
             product_data=[ReadProductDataDTO.model_construct(**p) for p in product_data],
-            payment_data=ReadPaymentDataDTO.model_construct(**payment_data),
         )

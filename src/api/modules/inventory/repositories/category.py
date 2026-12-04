@@ -25,7 +25,7 @@ class CategoryRepository(ICategoryRepository):
             return [], 0
 
         # Paginación y ordenamiento
-        stmt = select(Category).order_by(Category.date_joined.desc()).offset(offset).limit(limit)
+        stmt = select(Category).order_by(Category.created_at.desc()).offset(offset).limit(limit)
         result = await self.__db.scalars(stmt)
         items = result.all()
 
@@ -48,7 +48,7 @@ class CategoryRepository(ICategoryRepository):
         stmt = (
             select(Category)
             .where(Category.status == True)  # noqa: E712
-            .order_by(Category.date_joined.desc())
+            .order_by(Category.created_at.desc())
             .offset(offset)
             .limit(limit)
         )

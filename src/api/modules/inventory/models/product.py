@@ -4,7 +4,18 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import ARRAY, Boolean, CheckConstraint, DateTime, Index, Integer, Numeric, String
+from sqlalchemy import (
+    ARRAY,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.api.modules.inventory.constants.categories import CATEGORY_CONSTANTS
@@ -12,18 +23,18 @@ from src.api.modules.inventory.constants.products import PRODUCT_CONSTANTS
 from src.api.settings.database import ModelBase
 
 # Constantes para validaciones de campos numéricos
-PRICE_NETO_MAX = PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE
-PRICE_NETO_MIN = PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE
-PRICE_SALE_MAX = PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE
-PRICE_SALE_MIN = PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE
+PRICE_NETO_MAX_VALUE = PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE
+PRICE_NETO_MIN_VALUE = PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE
+PRICE_SALE_MAX_VALUE = PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE
+PRICE_SALE_MIN_VALUE = PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE
 TAX_AMOUNT_MAX_VALUE = PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_VALUE
 TAX_AMOUNT_MIN_VALUE = PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MIN_VALUE
-STOCK_TOTAL_MAX = PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MAX_VALUE
-STOCK_TOTAL_MIN = PRODUCT_CONSTANTS.Limits.STOCK_TOTAL_MIN_VALUE
-STOCK_HAND_MAX = PRODUCT_CONSTANTS.Limits.STOCK_HAND_MAX_VALUE
-STOCK_HAND_MIN = PRODUCT_CONSTANTS.Limits.STOCK_HAND_MIN_VALUE
-STOCK_SALE_MAX = PRODUCT_CONSTANTS.Limits.STOCK_SALE_MAX_VALUE
-STOCK_SALE_MIN = PRODUCT_CONSTANTS.Limits.STOCK_SALE_MIN_VALUE
+STOCK_MAX_VALUE = PRODUCT_CONSTANTS.Limits.STOCK_MAX_VALUE
+STOCK_MIN_VALUE = PRODUCT_CONSTANTS.Limits.STOCK_MIN_VALUE
+STOCK_HAND_MAX_VALUE = PRODUCT_CONSTANTS.Limits.STOCK_HAND_MAX_VALUE
+STOCK_HAND_MIN_VALUE = PRODUCT_CONSTANTS.Limits.STOCK_HAND_MIN_VALUE
+STOCK_SALE_MAX_VALUE = PRODUCT_CONSTANTS.Limits.STOCK_SALE_MAX_VALUE
+STOCK_SALE_MIN_VALUE = PRODUCT_CONSTANTS.Limits.STOCK_SALE_MIN_VALUE
 
 
 class Product(ModelBase):
@@ -31,13 +42,13 @@ class Product(ModelBase):
 
     __tablename__ = "products"
     __table_args__ = (
-        Index("ix_products_status_date", "status", "date_joined"),
+        Index("ix_products_status_created_at", "status", "created_at"),
         CheckConstraint(
-            sqltext=f"price_neto >= {PRICE_NETO_MIN} AND price_neto <= {PRICE_NETO_MAX}",
+            sqltext=f"price_neto >= {PRICE_NETO_MIN_VALUE} AND price_neto <= {PRICE_NETO_MAX_VALUE}",
             name="price_neto_range",
         ),
         CheckConstraint(
-            sqltext=f"price_sale >= {PRICE_SALE_MIN} AND price_sale <= {PRICE_SALE_MAX}",
+            sqltext=f"price_sale >= {PRICE_SALE_MIN_VALUE} AND price_sale <= {PRICE_SALE_MAX_VALUE}",
             name="price_sale_range",
         ),
         CheckConstraint(
@@ -45,15 +56,15 @@ class Product(ModelBase):
             name="tax_amount_range",
         ),
         CheckConstraint(
-            sqltext=f"stock_total >= {STOCK_TOTAL_MIN} AND stock_total <= {STOCK_TOTAL_MAX}",
-            name="stock_total_range",
+            sqltext=f"stock >= {STOCK_MIN_VALUE} AND stock <= {STOCK_MAX_VALUE}",
+            name="stock_range",
         ),
         CheckConstraint(
-            sqltext=f"stock_hand >= {STOCK_HAND_MIN} AND stock_hand <= {STOCK_HAND_MAX}",
+            sqltext=f"stock_hand >= {STOCK_HAND_MIN_VALUE} AND stock_hand <= {STOCK_HAND_MAX_VALUE}",
             name="stock_hand_range",
         ),
         CheckConstraint(
-            sqltext=f"stock_sale >= {STOCK_SALE_MIN} AND stock_sale <= {STOCK_SALE_MAX}",
+            sqltext=f"stock_sale >= {STOCK_SALE_MIN_VALUE} AND stock_sale <= {STOCK_SALE_MAX_VALUE}",
             name="stock_sale_range",
         ),
         {"schema": "inventory"},
@@ -61,6 +72,7 @@ class Product(ModelBase):
 
     id: Mapped[UUID] = mapped_column(
         doc="Identificador único (UUID v4).",
+        server_default=text(text="gen_random_uuid()"),
         default=uuid4,
         primary_key=True,
         nullable=False,
@@ -118,9 +130,9 @@ class Product(ModelBase):
         doc=PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
         nullable=False,
     )
-    stock_total: Mapped[int] = mapped_column(
+    stock: Mapped[int] = mapped_column(
         Integer,
-        doc=PRODUCT_CONSTANTS.Docs.STOCK_TOTAL,
+        doc=PRODUCT_CONSTANTS.Docs.STOCK,
         nullable=False,
     )
     stock_hand: Mapped[int] = mapped_column(
@@ -138,9 +150,23 @@ class Product(ModelBase):
         doc=PRODUCT_CONSTANTS.Docs.STATUS,
         nullable=False,
     )
-    date_joined: Mapped[datetime] = mapped_column(
+    vat_included: Mapped[bool] = mapped_column(
+        Boolean,
+        doc=PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        doc="Fecha y hora de la creación del registro.",
+        doc="Fecha y hora de creación del registro.",
         default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        doc="Fecha y hora de última modificación del registro.",
+        default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        onupdate=lambda: datetime.now(tz=UTC),
         nullable=False,
     )

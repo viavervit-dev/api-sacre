@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import bcrypt
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.api.modules.auth.constants import UserEntity
@@ -26,6 +26,7 @@ class User(ModelBase):
 
     id: Mapped[UUID] = mapped_column(
         doc="Identificador único (UUID v4).",
+        server_default=text(text="gen_random_uuid()"),
         default=uuid4,
         primary_key=True,
         nullable=False,
@@ -55,19 +56,25 @@ class User(ModelBase):
         doc=UserEntity.SESSION_VERSION_DESCRIPTION.value,
         nullable=False,
     )
-    date_joined: Mapped[datetime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        doc="Fecha y hora de la creación del registro.",
+        doc="Fecha y hora de creación del registro.",
         default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
         nullable=False,
     )
-
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        doc="Fecha y hora de última modificación del registro.",
+        default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        onupdate=lambda: datetime.now(tz=UTC),
+        nullable=False,
+    )
     groups: Mapped[list[Group]] = relationship(
         argument="Group",
         secondary="auth.user_groups",
     )
-
-    # Roles de usuario
     customer: Mapped[Customer] = relationship(
         argument="Customer",
         uselist=False,
@@ -136,6 +143,7 @@ class UserGroup(ModelBase):
 
     id: Mapped[UUID] = mapped_column(
         doc="Identificador único (UUID v4).",
+        server_default=text(text="gen_random_uuid()"),
         default=uuid4,
         primary_key=True,
         nullable=False,
@@ -150,9 +158,18 @@ class UserGroup(ModelBase):
         doc="ID del grupo referenciado",
         nullable=False,
     )
-    date_joined: Mapped[datetime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        doc="Fecha y hora de la creación del registro.",
+        doc="Fecha y hora de creación del registro.",
         default=lambda: datetime.now(tz=UTC),
-        nullable=True,
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        doc="Fecha y hora de última modificación del registro.",
+        default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        onupdate=lambda: datetime.now(tz=UTC),
+        nullable=False,
     )

@@ -1,6 +1,6 @@
+import asyncio
 import logging
 from datetime import UTC, datetime
-from decimal import Decimal
 from uuid import UUID
 
 from fastapi.exceptions import RequestValidationError
@@ -10,21 +10,15 @@ from src.api.common.payment.services import CreatePaymentLinkService
 from src.api.common.utils import FinancialCalculationsMixin
 from src.api.modules.auth.constants import UserRoles
 from src.api.modules.auth.repositories.interfaces import IUserRepository
-from src.api.modules.inventory.models import Product, WholesalerProduct
 from src.api.modules.inventory.repositories.interfaces import (
     IProductRepository,
     IWholesalerProductRepository,
 )
-from src.api.modules.orders.constants.order import (
-    ORDER_CONSTANTS,
-    OrderDescription,
-    OrderStatus,
-)
+from src.api.modules.orders.constants.order import ORDER_CONSTANTS, OrderStatus
 from src.api.modules.orders.dto.order import (
     CreateOrderDTO,
     ReadCustomerDataDTO,
     ReadOrderDTO,
-    ReadPaymentDataDTO,
     ReadProductDataDTO,
 )
 from src.api.modules.orders.repositories.interfaces import IOrderRepository
@@ -48,18 +42,18 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
         self.__order_repo = order_repo
         self.__user_repo = user_repo
         self.__create_payment_link_service = create_payment_link_service
-        self.__products_map: dict[UUID, WholesalerProduct | Product] = {}
 
-    async def create(self, data: CreateOrderDTO, wholesaler_id: UUID) -> ReadOrderDTO:
+    async def create(self, data: CreateOrderDTO, wholesaler_id: UUID) -> tuple[ReadOrderDTO, str]:
         """
         Crea una nueva orden de compra para un cliente mayorista.
+
+        Returns:
+            tuple[ReadOrderDTO, str]: Una tupla que contiene el DTO de la orden creada y
+                el enlace de pago generado por el servicio de pagos.
 
         Raises:
             ResourceNotFound: Si el cliente mayorista no existe en la base de datos.
             RequestValidationError: Si falla alguna validación de las reglas de negocio.
-            PaymentGatewayCommunicationError: Si ocurre un timeout o error de red con el
-                servicio de pagos.
-            PaymentGatewayError: Si el servicio de pagos rechaza la petición o responde con error.
         """
 
         # Validar que el cliente mayorista exista
@@ -77,14 +71,6 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
         # Establecer el estado inicial de algunos campos (sin link todavía)
         order_data = data.model_dump()
         order_data["order_number"] = await self.__order_repo.get_next_order_number()
-        order_data["status"] = OrderStatus.PENDING_PAYMENT.value
-        order_data["status_history"] = {
-            OrderStatus.PENDING_PAYMENT.value: datetime.now(tz=UTC).isoformat(),
-        }
-        order_data["payment_data"] = {
-            "description": OrderDescription.PURCHASE_ORDER.value,
-            "link": None,
-        }
 
         # Capturar la instantánea (snapshot) de los datos del cliente
         order_data["customer_data"] = {
@@ -97,28 +83,32 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
             "email": user.email,
         }
 
-        # Enriquecer los ítems con información descriptiva actualizada desde el catálogo
-        for product in order_data["product_data"]:
-            instance_product = self.__products_map.get(product["id"])
-
-            if instance_product:
-                product.update(
-                    {
-                        "name": instance_product.name,
-                        "categories": instance_product.categories,
-                        "description_short": instance_product.description_short,
-                    }
-                )
-
         # Reservamos la orden en la base de datos
         try:
+            order_data["status"] = OrderStatus.CREATED
+            order_data["status_history"] = {
+                OrderStatus.CREATED: datetime.now(tz=UTC).isoformat(),
+            }
             order = await self.__order_repo.create_order(data=order_data)
         except DomainRuleViolation as exc:
-            raise self.__idempotency_validation_error() from exc
+            raise RequestValidationError(
+                errors=[
+                    {
+                        "loc": ("body", "idempotency_key"),
+                        "msg": ORDER_CONSTANTS.Errors.IDEMPOTENCY_KEY_EXISTS,
+                        "type": "domain_validation",
+                    }
+                ]
+            ) from exc
 
         # Llamada externa al servicio de pagos
         try:
             payment_link = await self.__create_payment_link_service.create(order_data=order_data)
+            order = await self.__order_repo.add_status_event(
+                order=order,
+                status=OrderStatus.PENDING_PAYMENT,
+                timestamp=datetime.now(tz=UTC).isoformat(),
+            )
         except Exception:
             try:
                 await self.__order_repo.cancel_order(
@@ -135,27 +125,17 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
 
             raise
 
-        # Guardamos el enlace de pago generado
-        order = await self.__order_repo.update_payment_data(
-            order=order,
-            payment_data={
-                "description": OrderDescription.PURCHASE_ORDER.value,
-                "link": payment_link,
-            },
-        )
-
         # Extraer estructuras anidadas para instanciar el DTO de respuesta
         order_data = order.to_dict()
         customer_data = order_data.pop("customer_data")
         product_data = order_data.pop("product_data")
-        payment_data = order_data.pop("payment_data")
-
-        return ReadOrderDTO.model_construct(
+        response = ReadOrderDTO.model_construct(
             **order_data,
             customer_data=ReadCustomerDataDTO.model_construct(**customer_data),
-            product_data=[ReadProductDataDTO.model_construct(**p) for p in product_data],
-            payment_data=ReadPaymentDataDTO.model_construct(**payment_data),
+            items=[ReadProductDataDTO.model_construct(**p) for p in product_data],
         )
+
+        return response, payment_link
 
     async def __run_business_validations(self, data: CreateOrderDTO) -> None:
         """
@@ -165,110 +145,116 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
             RequestValidationError: Si falla alguna validación de las reglas de negocio.
         """
 
-        # Validar que el número de orden no haya sido registrado previamente
-        exists = await self.__order_repo.exists_order(
-            filters={"idempotency_key": data.idempotency_key},
+        errors: list[dict] = []
+
+        # Recopilar IDs de productos para consulta en lote
+        product_ids = [item.id for item in data.items]
+
+        # Ejecutar concurrentemente: idempotencia + búsqueda en ambos catálogos
+        idempotency_exists, regular_products, wholesaler_products = await asyncio.gather(
+            self.__order_repo.exists_order(
+                filters={"idempotency_key": data.idempotency_key},
+            ),
+            self.__product_repo.get_products_by_ids(ids=product_ids),
+            self.__wholesaler_product_repo.get_products_by_ids(ids=product_ids),
         )
 
-        if exists:
-            raise self.__idempotency_validation_error()
-
-        # Inicializar acumuladores para verificar la consistencia financiera de los ítems
-        calc_subtotal = Decimal("0.00")
-        calc_tax = Decimal("0.00")
-        calc_total = Decimal("0.00")
-        calc_units = 0
-        errors = []
-
-        # Cargar en lote todos los productos únicos de la orden
-        unique_product_ids = list({product.id for product in data.product_data})
-        wholesaler_products = await self.__wholesaler_product_repo.get_products_by_ids(
-            ids=unique_product_ids,
-        )
-        self.__products_map = {product.id: product for product in wholesaler_products}
-
-        # Consultar productos del catálogo general únicamente para los IDs que no sean mayoristas
-        missing_ids = [
-            product_id
-            for product_id in unique_product_ids
-            if product_id not in self.__products_map
-        ]
-
-        if missing_ids:
-            public_products = await self.__product_repo.get_products_by_ids(ids=missing_ids)
-            self.__products_map.update(
-                {product.id: product for product in public_products},
+        # 1. Validar que la idempotency_key no exista en la base de datos
+        if idempotency_exists:
+            raise RequestValidationError(
+                errors=[
+                    {
+                        "loc": ("body", "idempotency_key"),
+                        "msg": ORDER_CONSTANTS.Errors.IDEMPOTENCY_KEY_EXISTS,
+                        "type": "domain_validation",
+                    }
+                ]
             )
 
-        # Validar existencia de cada producto y cálculo de impuestos y totales por ítem
-        for i, product in enumerate(data.product_data):
-            instance = self.__products_map.get(product.id)
+        # Unificar ambos catálogos en un solo mapa para acceso por ID
+        db_products_map = {product.id: product for product in regular_products}
+        db_products_map.update({product.id: product for product in wholesaler_products})  # type: ignore
 
-            if not instance:
-                raise RequestValidationError(
-                    errors=[
-                        {
-                            "loc": ("body", "product_data", i, "id"),
-                            "msg": ORDER_CONSTANTS.Errors.PRODUCT_NOT_FOUND,
-                            "type": "domain_validation",
-                        }
-                    ]
-                )
+        # Acumuladores para validación de totales de la orden
+        item_totals: list = []
+        item_taxes: list = []
 
-            expected_tax = self.calculate_tax_amount(amount=product.subtotal)
-            expected_total = product.subtotal + expected_tax
+        for idx, item in enumerate(data.items):
+            db_product = db_products_map.get(item.id)
 
-            if product.tax_amount != expected_tax:
+            # 2. Validar que el producto exista en la base de datos
+            if db_product is None:
                 errors.append(
                     {
-                        "loc": ("body", "product_data", i, "tax_amount"),
-                        "msg": ORDER_CONSTANTS.Errors.TAX_AMOUNT_PRODUCT_INVALID,
+                        "loc": ("body", "items", idx, "id"),
+                        "msg": ORDER_CONSTANTS.Errors.PRODUCT_NOT_FOUND,
                         "type": "domain_validation",
                     }
                 )
-            if product.total != expected_total:
+                continue
+
+            # 3. Validar que el nombre (descripción) coincida con el registro en BD
+            if item.descripcion != db_product.name:
                 errors.append(
                     {
-                        "loc": ("body", "product_data", i, "total"),
+                        "loc": ("body", "items", idx, "descripcion"),
+                        "msg": ORDER_CONSTANTS.Errors.DESCRIPTION_MISMATCH,
+                        "type": "domain_validation",
+                    }
+                )
+
+            # 3. Validar que el precio neto coincida con el registro en BD
+            if item.price_neto != db_product.price_neto:
+                errors.append(
+                    {
+                        "loc": ("body", "items", idx, "price_neto"),
+                        "msg": ORDER_CONSTANTS.Errors.PRICE_NETO_MISMATCH,
+                        "type": "domain_validation",
+                    }
+                )
+
+            # 4. Validar que el total del ítem sea correcto: units × price_neto
+            expected_item_total = self.multiply(
+                value=item.price_neto,
+                multiplier=item.units,
+            )
+            if item.total != expected_item_total:
+                errors.append(
+                    {
+                        "loc": ("body", "items", idx, "total"),
                         "msg": ORDER_CONSTANTS.Errors.TOTAL_PRODUCT_INVALID,
                         "type": "domain_validation",
                     }
                 )
 
-            calc_subtotal += product.subtotal
-            calc_tax += product.tax_amount
-            calc_total += product.total
-            calc_units += product.units
+            # Acumular para validación de totales de la orden
+            item_totals.append(item.total)
+            item_taxes.append(item.tax_amount)
 
-        if errors:
-            raise RequestValidationError(errors=errors)
+        # 5. Validar totales de la orden
+        calculated_subtotal = self.sum(item_totals)
+        calculated_taxes = self.sum(item_taxes)
+        calculated_total = self.sum([calculated_subtotal, calculated_taxes])
 
-        # Validar consistencia entre los totales de la cabecera y las sumatorias calculadas
-        if data.subtotal != calc_subtotal:
+        if data.total_excluding_taxes != calculated_subtotal:
             errors.append(
                 {
-                    "loc": ("body", "subtotal"),
+                    "loc": ("body", "total_excluding_taxes"),
                     "msg": ORDER_CONSTANTS.Errors.SUBTOTAL_INVALID,
                     "type": "domain_validation",
                 }
             )
-        if data.tax_amount != calc_tax:
+
+        if data.total_taxes != calculated_taxes:
             errors.append(
                 {
-                    "loc": ("body", "tax_amount"),
+                    "loc": ("body", "total_taxes"),
                     "msg": ORDER_CONSTANTS.Errors.TAX_AMOUNT_INVALID,
                     "type": "domain_validation",
                 }
             )
-        if data.units != calc_units:
-            errors.append(
-                {
-                    "loc": ("body", "units"),
-                    "msg": ORDER_CONSTANTS.Errors.UNITS_INVALID,
-                    "type": "domain_validation",
-                }
-            )
-        if data.total != calc_total or data.total != (calc_subtotal + calc_tax):
+
+        if data.total != calculated_total:
             errors.append(
                 {
                     "loc": ("body", "total"),
@@ -279,17 +265,3 @@ class CreateOrderWholesalerService(FinancialCalculationsMixin):
 
         if errors:
             raise RequestValidationError(errors=errors)
-
-    @staticmethod
-    def __idempotency_validation_error() -> RequestValidationError:
-        """Construye el error de validación para claves de idempotencia duplicadas."""
-
-        return RequestValidationError(
-            errors=[
-                {
-                    "loc": ("body", "idempotency_key"),
-                    "msg": ORDER_CONSTANTS.Errors.IDEMPOTENCY_KEY_EXISTS,
-                    "type": "domain_validation",
-                }
-            ]
-        )

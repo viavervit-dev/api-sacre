@@ -18,23 +18,15 @@ class WholesalerProductConstants:
         PRICE_NETO_MAX_DIGITS: int = 7
         PRICE_NETO_DECIMAL_PLACES: int = 2
         PRICE_NETO_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        PRICE_NETO_MIN_VALUE: Decimal = Decimal(value="0.0")
+        PRICE_NETO_MIN_VALUE: Decimal = Decimal(value="0.00")
         PRICE_SALE_MAX_DIGITS: int = 7
         PRICE_SALE_DECIMAL_PLACES: int = 2
         PRICE_SALE_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.0")
-        DISCOUNT_MAX_DIGITS: int = 5
-        DISCOUNT_DECIMAL_PLACES: int = 4
-        DISCOUNT_MAX_VALUE: Decimal = Decimal(value="0.99")
-        DISCOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
+        PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.00")
         TAX_AMOUNT_MAX_DIGITS: int = 7
         TAX_AMOUNT_DECIMAL_PLACES: int = 2
         TAX_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
         TAX_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
-        DISCOUNT_AMOUNT_MAX_DIGITS: int = 7
-        DISCOUNT_AMOUNT_DECIMAL_PLACES: int = 2
-        DISCOUNT_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        DISCOUNT_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
 
     class Docs:
         """
@@ -46,11 +38,10 @@ class WholesalerProductConstants:
         DESCRIPTION_SHORT: str = "Descripción corta del producto."
         DESCRIPTION_LONG: str = "Descripción larga del producto."
         STATUS: str = "Estado del producto."
-        PRICE_NETO: str = "Precio neto del producto."
-        PRICE_SALE: str = "Precio de venta del producto (IVA incluido)."
-        DISCOUNT: str = "Descuento aplicado."
-        TAX_AMOUNT: str = "Total de impuestos aplicados."
-        DISCOUNT_AMOUNT: str = "Monto de descuento aplicado."
+        PRICE_NETO: str = "Precio neto del producto (sin IVA)."
+        PRICE_SALE: str = "Precio de venta del producto (con IVA)."
+        TAX_AMOUNT: str = "Monto total de impuestos aplicados."
+        VAT_INCLUDED: str = "Indica si el precio de un producto incluye IVA."
 
     class Errors:
         """Catálogo de mensajes de error estandarizados para la entidad `WholesalerProduct`."""

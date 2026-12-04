@@ -1,11 +1,26 @@
 from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
+from functools import reduce
+from operator import sub
 
 from src.api.common.constants import TAX_PERCENTAGE, TWO_DECIMAL_PLACES
 
 
 class FinancialCalculationsMixin:
     """Clase que provee métodos auxiliares y cálculos matemáticos financieros."""
+
+    @staticmethod
+    def subtraction(values: Iterable[Decimal]) -> Decimal:
+        """
+        Resta una secuencia o iterable de objetos Decimal y redondea el resultado a dos decimales.
+        """
+
+        total = reduce(sub, values)
+
+        return total.quantize(
+            exp=TWO_DECIMAL_PLACES,
+            rounding=ROUND_HALF_UP,
+        )
 
     @staticmethod
     def sum(values: Iterable[Decimal]) -> Decimal:

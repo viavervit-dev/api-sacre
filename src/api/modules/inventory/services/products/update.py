@@ -50,19 +50,28 @@ class UpdateService(FinancialCalculationsMixin):
 
         product_data = data.model_dump(exclude_unset=True)
 
-        # Asignar el estado del producto
-        stock_total: int | None = product_data.get("stock_total")
-        if stock_total and stock_total == 0 and product.stock_hand == 0:
+        # Ajustamos el estado del producto si es necesario
+        stock: int | None = product_data.get("stock")
+
+        if stock and stock == 0 and product.stock_hand == 0:
             product_data["status"] = False
 
-        # Calcular el precio neto a partir del precio de venta (IVA incluido)
+        # Ajustamos la información comercial del producto según si el precio de venta incluye IVA
+        vat_included: bool | None = product_data.get("vat_included")
         price_sale: Decimal | None = product_data.get("price_sale")
-        product_data["price_neto"] = self.calculate_price_neto(
-            price_sale=price_sale or product.price_sale,
-        )
 
-        # Calcular el monto del IVA
-        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_neto"])
+        if vat_included is None:
+            pass
+        elif vat_included:
+            product_data["price_neto"] = self.calculate_price_neto(
+                price_sale=price_sale or product.price_sale,
+            )
+            product_data["tax_amount"] = (
+                (price_sale or product.price_sale) - product_data["price_neto"]  # fmt: off
+            )
+        else:
+            product_data["price_neto"] = price_sale or product.price_sale
+            product_data["tax_amount"] = Decimal(value="0.0")
 
         # Actualizar el producto en la base de datos
         updated_product = await self.__product_repo.update_product(
@@ -83,14 +92,14 @@ class UpdateService(FinancialCalculationsMixin):
         errors = []
 
         # Validar que el stock_total no sea menor al stock_hand
-        if data.stock_total:
-            stock_total = data.stock_total
+        if data.stock:
+            stock = data.stock
 
-            if stock_total and stock_total < instance.stock_hand:
+            if stock and stock < instance.stock_hand:
                 errors.append(
                     {
-                        "loc": ("body", "stock_total"),
-                        "msg": PRODUCT_CONSTANTS.Errors.STOCK_TOTAL_INVALID,
+                        "loc": ("body", "stock"),
+                        "msg": PRODUCT_CONSTANTS.Errors.STOCK_INVALID,
                         "type": "domain_validation",
                     }
                 )

@@ -276,7 +276,7 @@ class ReadWholesalerSummaryDTO(BaseModel):
     location: ReadLocationEcuadorDTO = Field(
         description=WHOLESALER_CONSTANTS.Docs.LOCATION_DESCRIPTION
     )
-    date_joined: datetime = Field(
-        description="Fecha y hora de creación de la orden/transacción.",
+    created_at: datetime = Field(
+        description="Fecha y hora de creación del cliente mayorista.",
         examples=["2026-10-24T17:25:41.776689+00:00"],
     )

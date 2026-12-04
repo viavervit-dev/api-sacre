@@ -1,8 +1,10 @@
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi.exceptions import RequestValidationError
 
 from src.api.common.exceptions import ResourceNotFound
+from src.api.common.utils import FinancialCalculationsMixin
 from src.api.modules.inventory.constants.wholesaler_product import WHOLESALER_PRODUCT_CONSTANTS
 from src.api.modules.inventory.dto.wholesaler_product import (
     UpdateWholesalerProductDTO,
@@ -14,7 +16,7 @@ from src.api.modules.inventory.repositories.interfaces import (
 )
 
 
-class UpdateService:
+class UpdateService(FinancialCalculationsMixin):
     """Servicio encargado de la actualización de productos para clientes mayoristas."""
 
     def __init__(
@@ -47,9 +49,28 @@ class UpdateService:
         # Ejecutamos validaciones de las reglas de negocio
         await self.__run_business_validations(data=data)
 
+        product_data = data.model_dump(exclude_unset=True)
+
+        # Ajustamos la información comercial del producto según si el precio de venta incluye IVA
+        vat_included: bool | None = product_data.get("vat_included")
+        price_sale: Decimal | None = product_data.get("price_sale")
+
+        if vat_included is None:
+            pass
+        elif vat_included:
+            product_data["price_neto"] = self.calculate_price_neto(
+                price_sale=price_sale or product.price_sale,
+            )
+            product_data["tax_amount"] = (
+                (price_sale or product.price_sale) - product_data["price_neto"]  # fmt: off
+            )
+        else:
+            product_data["price_neto"] = price_sale or product.price_sale
+            product_data["tax_amount"] = Decimal(value="0.0")
+
         # Actualizar el producto en la base de datos
         updated_product = await self.__wholesaler_product_repo.update_product(
-            data=data.model_dump(exclude_unset=True),
+            data=product_data,
             instance=product,
         )
 

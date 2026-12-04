@@ -34,7 +34,7 @@ NO apliques este skill para:
 10. **Analiza SOLO Staged Changes**: antes de proponer cualquier mensaje, revisa los cambios en staging area con `git diff --cached` y base el mensaje EXCLUSIVAMENTE en esos cambios, ignorando archivos no stageados
 11. **Idioma español obligatorio**: todos los mensajes de commit (descripción y cuerpo) se escriben en español. Solo los identificadores de código (nombres de clases, funciones, rutas, librerías) se mantienen en su idioma original dentro de backticks
 12. **Doble `-m` para subject y body**: ejecuta siempre `git commit -m '<asunto>' -m '<cuerpo>'` con dos flags separados, nunca un solo `-m` con saltos de línea embebidos. Git combina ambos automáticamente con la línea en blanco entre subject y body
-13. **Párrafos continuos sin saltos innecesarios**: dentro del cuerpo, no insertes saltos de línea a mitad de una oración o párrafo. Escribe cada párrafo como una línea continua y solo salta a la siguiente línea al final de una oración completa (punto final). Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
+13. **Cuerpo compacto**: el cuerpo es un solo párrafo breve (2-4 oraciones) o un párrafo seguido de una o más listas si mejora la legibilidad, nunca dos o más párrafos separados sin lista entre ellos. No insertes saltos de línea a mitad de una oración. Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
 
 ## Pasos de Ejecución
 
@@ -51,17 +51,65 @@ NO apliques este skill para:
    git status
    ```
 
+   **REGLA CRÍTICA — NUNCA TRUNCAR EL DIFF:**
+   - **NUNCA** uses `head`, `tail`, `wc -l`, `sed`, `awk` o cualquier otro comando que trunque, filtre o limite el output de `git diff --cached`
+   - **NUNCA** uses `git diff --cached <file> | head -150` o similar
+   - **SIEMPRE** revisa el diff COMPLETO sin truncar
+   - Si el diff es muy grande, procésalo por archivos individualmente: `git diff --cached <file1>`, luego `git diff --cached <file2>`, etc., pero **NUNCA** trunques el output de cada archivo
+   - El agente DEBE ver TODAS las líneas agregadas, modificadas y eliminadas en TODOS los archivos staged antes de proponer el mensaje
+
 2. **Analizar SOLO los cambios en staging area**:
    - Qué archivos se están commiteando
    - Qué líneas se agregaron/modificaron/eliminaron
    - Qué funcionalidad o cambio representan esos archivos específicos
+   - **Todos los DTOs afectados**: revisa cada DTO (entrada y salida) completo, no solo los primeros campos
 
-3. **NO considerar cambios no stageados**:
+3. **Clasificar cambios por capas internamente (OBLIGATORIO)**:
+   Después de revisar el diff, clasifica cada archivo modificado en una o más de estas capas para comprender la naturaleza completa de los cambios:
+   - **Modelos**: definiciones de tablas, columnas, constraints
+   - **DTOs**: esquemas de entrada/salida, validaciones
+   - **Servicios**: lógica de negocio, cálculos, reglas de dominio
+   - **Repositorios**: consultas, ordenamiento, paginación
+   - **Routers/Controladores**: endpoints, dependencias, respuestas
+   - **Constantes**: límites, documentación de campos, mensajes de error
+   - **Otros**: configuración, utilidades, tests, scripts
+
+   Esta clasificación es SOLO una herramienta de análisis interno para que entiendas qué cambió y por qué antes de redactar. NO debes volcar literalmente la lista de capas en el cuerpo del commit (evita estructuras como "• **Modelos**: ..., • **DTOs**: ..., • **Servicios**: ..."). El cuerpo debe ser una descripción narrativa y coherente del cambio, como si se lo explicaras a otro desarrollador. Si una lista ayuda a la legibilidad (por ejemplo, para enumerar pasos de migración, endpoints afectados o cambios concretos), úsala, pero organízala alrededor de lo que el cambio logra, no de las capas técnicas que tocó.
+
+4. **Evaluar si es Breaking Change (OBLIGATORIO)**:
+   Después de clasificar los cambios, **DEBES evaluar si el cambio rompe la compatibilidad con la versión anterior de la API**. Revisa el diff buscando estas señales concretas:
+
+   **Señales en DTOs y Modelos:**
+   - Eliminación de campos en DTOs de respuesta (ej: se quita `payment_data` de `ReadOrderDTO`)
+   - Renombrado de campos en DTOs (ej: `subtotal` → `total_excluding_taxes`)
+   - Cambio de tipo de datos en campos existentes (ej: `dict` → `str`)
+   - Cambio de nullable a non-nullable en campos de respuesta
+   - Eliminación de campos en DTOs de entrada (ej: se quita `discount` de `CreateWholesalerProductDTO`)
+
+   **Señales en Endpoints y Routers:**
+   - Eliminación de endpoints completos
+   - Cambio de ruta de un endpoint (ej: `/orders/purchase/` → `/orders/`)
+   - Cambio de método HTTP (ej: `POST` → `PUT`)
+   - Cambio en parámetros requeridos (ej: un campo opcional se vuelve obligatorio)
+   - Cambio en la estructura de respuesta (ej: un campo que era un objeto ahora es un string)
+
+   **Señales en Servicios y Repositorios:**
+   - Eliminación de métodos públicos que otros módulos consumen
+   - Cambio en la firma de métodos públicos (parámetros o tipo de retorno)
+
+   Si detectas **cualquiera** de estas señales, el commit ES un breaking change y DEBES:
+   - Agregar `!` después del tipo/scope en el subject (ej: `add(orders)!:`)
+   - Incluir el footer `BREAKING CHANGE:` con párrafo introductorio y pasos de migración específicos
+   - Ser explícito sobre qué endpoints, campos y parámetros cambian
+
+   **Ejemplo de detección:** Si en el diff ves que se elimina el campo `discount` de `CreateWholesalerProductDTO` y `UpdateWholesalerProductDTO`, y estos DTOs se usan en `POST /inventory/wholesaler-products/` y `PUT /inventory/wholesaler-products/{id}/`, entonces esos endpoints ya no aceptan el campo `discount`. Eso ES un breaking change.
+
+5. **NO considerar cambios no stageados**:
    - Ignorar archivos modificados que no están en staging
    - El mensaje debe reflejar EXACTAMENTE lo que se va a commitear
    - Si hay cambios no stageados que también deberían commitearse, mencionarlo al usuario
 
-4. **Basar el mensaje en el análisis**:
+6. **Basar el mensaje en el análisis**:
    - Tipo de commit según lo que realmente cambió
    - Scope según el módulo funcional afectado
    - Descripción precisa de los cambios staged
@@ -136,9 +184,11 @@ docs: actualización de guía de commits en `workflow/create_commit.md`
 Cuando el cambio requiera contexto adicional, incluye un cuerpo explicativo usando un segundo `-m` separado.
 
 **Reglas del cuerpo:**
-- Inicia con **texto descriptivo continuo** (1-2 párrafos breves) que explique propósito, impacto y alcance
-- **Cada párrafo es una línea continua**: no insertes saltos de línea a mitad de oración. Solo salta de línea al final de una oración completa (después de un punto final)
-- Después del párrafo, puedes añadir listas (`- ...`) o enumeraciones (`1. ...`) si aportan claridad
+- Escribe un **texto narrativo y coherente** que explique el propósito, impacto y alcance del cambio, como si se lo explicaras a otro desarrollador
+- El cuerpo puede ser **un solo párrafo breve** (2-4 oraciones) o **un párrafo seguido de una o más listas** si eso mejora la legibilidad. NUNCA dos o más párrafos separados sin lista entre ellos
+- **La clasificación por capas es solo para tu análisis interno**, NO para estructurar el cuerpo. Evita listas del tipo "• **Modelos**: ..., • **DTOs**: ..., • **Servicios**: ..." que simplemente enumeran capas técnicas
+- Si usas una lista, organízala alrededor de **lo que el cambio logra** (endpoints afectados, pasos de migración, cambios funcionales concretos), no de las capas técnicas que tocó
+- **Cada párrafo es una línea continua**: no insertes saltos de línea a mitad de oración. Solo salta de línea al final de una oración completa (después de un punto final). Las listas y enumeraciones sí van en líneas separadas, pero el texto narrativo debe fluir sin cortes artificiales
 - NO inicies directamente con listas sin contexto introductorio
 - NO menciones nombres de clases internas, métodos privados o tecnicismos de bajo nivel
 - SÍ menciona capacidades funcionales o de dominio
@@ -146,9 +196,12 @@ Cuando el cambio requiera contexto adicional, incluye un cuerpo explicativo usan
 
 | ❌ A evitar en el cuerpo | ✅ Recomendado en el cuerpo |
 |--------------------------|----------------------------|
-| Solo listas de viñetas sin párrafo introductorio | Párrafo narrativo inicial, seguido opcionalmente de lista |
+| Lista de capas: "• **Modelos**: ..., • **DTOs**: ..." | Narrativa coherente: "Se reemplaza `date_joined` por `created_at` en todos los modelos, añadiendo `updated_at` con trigger automático..." |
+| Dos o más párrafos separados sin lista | Un solo párrafo breve, o un párrafo seguido de una o más listas |
+| Solo listas de viñetas sin párrafo introductorio | Párrafo narrativo inicial, seguido opcionalmente de lista organizada por funcionalidad |
 | Nombres de clases internas (`UploadFileService`, `process_file()`) | Capacidades funcionales ("servicio de procesamiento") |
 | Explicaciones hiper-técnicas de bajo nivel | Explicaciones claras sobre valor aportado, robustez, rendimiento |
+| "se ajusta el cálculo de precios" (omiso) | "se ajusta la lógica de cálculo de precios en los servicios de creación y actualización" |
 
 ### Reglas de Redacción
 
@@ -480,6 +533,98 @@ Pasos de migración:
 - **Incluye todos los cambios relevantes**: si hay múltiples breaking changes en el mismo commit, lista todos en el footer
 - **Prioriza la claridad**: el consumidor debe poder leer el footer y saber exactamente qué ajustar sin necesidad de leer el código o el diff
 
+### Análisis de Breaking Changes en Squash Merge (OBLIGATORIO)
+
+Cuando haces squash merge de una rama con **múltiples commits que contienen breaking changes**, NO basta con consolidar o copiar literalmente los breaking changes de cada commit individual. Debes **analizar el estado FINAL de la API** después de todos los commits, porque los breaking changes intermedios pueden invalidarse, transformarse o contradecirse entre sí.
+
+**El proceso correcto:**
+
+1. **Analiza el diff FINAL**: compara el estado de la API antes de la rama (el commit base desde donde se creó la rama) vs. el estado final después de todos los commits de la rama. Esto es equivalente a hacer `git diff <base-commit> HEAD`.
+
+2. **Identifica transformaciones completas**: si un campo se eliminó en un commit y luego se reemplazó por otro en un commit posterior, eso es UN reemplazo, no dos breaking changes separados (eliminación + creación).
+
+3. **Ignora cambios intermedios**: solo importa el estado final de la API. Los cambios que ocurrieron durante la iteración pero que fueron modificados o revertidos en commits posteriores no son breaking changes finales.
+
+4. **Documenta el estado final**: describe qué existe ahora, qué no existe, qué cambió de nombre o tipo, comparando el estado inicial (antes de la rama) con el estado final (después de todos los commits).
+
+**Ejemplo 1: Eliminación + Reemplazo = Reemplazo**
+
+```txt
+Commit 1: Elimina `payment_data` del modelo Order
+Commit 2: Agrega `payment_link` como campo separado en la respuesta
+```
+
+❌ **Incorrecto** (consolidar ciegamente):
+```txt
+BREAKING CHANGE: se elimina `payment_data` y se agrega `payment_link`.
+Pasos de migración:
+1. Eliminar el uso de `payment_data`.
+2. Agregar el uso de `payment_link`.
+```
+
+✅ **Correcto** (analizar el estado final):
+```txt
+BREAKING CHANGE: el campo `payment_data` se reemplaza por `payment_link` en la respuesta de órdenes.
+Pasos de migración:
+1. En `GET /orders/` y `GET /orders/{order_id}/`: reemplazar la lectura de `payment_data.link` por `payment_link`.
+```
+
+**Ejemplo 2: Renombrado encadenado = Un solo renombrado**
+
+```txt
+Commit 1: Renombra `subtotal` → `base_amount`
+Commit 2: Renombra `base_amount` → `total_excluding_taxes`
+```
+
+❌ **Incorrecto** (sumar los dos renombrados):
+```txt
+BREAKING CHANGE: `subtotal` se renombra a `base_amount` y luego `base_amount` se renombra a `total_excluding_taxes`.
+Pasos de migración:
+1. Renombrar `subtotal` a `base_amount`.
+2. Renombrar `base_amount` a `total_excluding_taxes`.
+```
+
+✅ **Correcto** (analizar el estado final):
+```txt
+BREAKING CHANGE: el campo `subtotal` se renombra a `total_excluding_taxes` en la respuesta de órdenes.
+Pasos de migración:
+1. En `GET /orders/` y `GET /orders/{order_id}/`: renombrar `subtotal` a `total_excluding_taxes`.
+```
+
+**Ejemplo 3: Cambio contradictorio = Estado final**
+
+```txt
+Commit 1: Cambia `customer_data` de `nullable=True` a `nullable=False`
+Commit 2: Agrega validación que requiere `customer_data.email`
+```
+
+❌ **Incorrecto** (tratar como dos cambios separados):
+```txt
+BREAKING CHANGE: `customer_data` pasa de nullable a non-nullable, y ahora requiere `email`.
+Pasos de migración:
+1. Asegurar que `customer_data` no sea null.
+2. Asegurar que `customer_data.email` esté presente.
+```
+
+✅ **Correcto** (analizar el estado final):
+```txt
+BREAKING CHANGE: el campo `customer_data` en órdenes pasa de ser opcional a obligatorio y requiere el campo `email`.
+Pasos de migración:
+1. En `POST /orders/`: asegurar que el payload incluya `customer_data` con al menos el campo `email`.
+2. En `GET /orders/` y `GET /orders/{order_id}/`: eliminar validaciones de nullidad para `customer_data`.
+```
+
+**Regla decisiva para squash merge:**
+
+Al preparar el commit de squash merge, NO revises los mensajes de commit individuales de la rama. En su lugar:
+
+1. Ejecuta `git diff <base-commit> HEAD` para ver el cambio total acumulado
+2. Analiza ese diff final buscando las señales de breaking change (eliminación de campos, renombrado, cambio de tipo, etc.)
+3. Documenta los breaking changes basándote EXCLUSIVAMENTE en ese diff final
+4. Los pasos de migración deben reflejar el cambio total, no los cambios intermedios
+
+Esto garantiza que los consumidores de la API reciban una guía de migración precisa y completa basada en el estado real antes y después de la rama, no en los cambios intermedios que pueden ser confusos o contradictorios.
+
 ## Errores Comunes
 
 ### Errores de Redacción
@@ -517,7 +662,10 @@ Pasos de migración:
 - ❌ **Omitir backticks en código:** Envuelve librerías, funciones, clases, rutas entre backticks
 - ❌ **Exceder 72 caracteres:** Mantén la descripción concisa
 - ❌ **Terminar con punto:** No uses puntuación final
+- ❌ **Estructurar el cuerpo como lista de capas:** Evita cosas como "• **Modelos**: ..., • **DTOs**: ..., • **Servicios**: ...". La clasificación por capas es solo para tu análisis interno. El cuerpo debe ser una narrativa coherente que explique qué se hizo y por qué, organizada alrededor de lo que el cambio logra (funcionalidad, endpoints afectados, migración), no de las capas técnicas que tocó
+- ❌ **Omitir cambios significativos:** Si en tu análisis interno detectaste cambios importantes en servicios, repositorios u otras capas, no los omitas en el cuerpo con referencias vagas como "se ajustan los cálculos". Menciónalos explícitamente dentro de la narrativa
 - ❌ **Ejecutar sin confirmación:** Nunca ejecutes `git commit` sin mostrar el mensaje y esperar aprobación del usuario
+- ❌ **Truncar el diff staged:** NUNCA uses `git diff --cached <file> | head -150` o similar. Esto te hace perder información crítica. SIEMPRE revisa el diff completo sin truncar. Si el archivo es grande, procésalo completo o divídelo en secciones lógicas (por ejemplo, por clase o función), pero NUNCA trunques con `head`, `tail`, o límites de líneas arbitrarios
 
 ## Contrato de Salida
 
@@ -581,6 +729,6 @@ Al generar un mensaje de commit:
 6. Los conceptos de código van entre backticks
 7. El scope es el nombre exacto del módulo funcional
 8. `feat`/`fix`/`perf` para squash merge funcional; otros tipos según la naturaleza del cambio
-9. El cuerpo (si existe) inicia con párrafo descriptivo, no con lista
+9. El cuerpo (si existe) es **un solo párrafo** o **un párrafo seguido de listas**, nunca dos o más párrafos separados sin lista entre ellos
 10. **Párrafos continuos**: no insertes saltos de línea a mitad de oración dentro del cuerpo; solo salta al final de una oración completa
 11. **Idioma español obligatorio** en descripción y cuerpo (identificadores de código en backticks mantienen su idioma original)

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi.exceptions import RequestValidationError
 from pydantic import HttpUrl, TypeAdapter
 
@@ -35,21 +37,23 @@ class CreateService(FinancialCalculationsMixin):
         # Asignar el estado del producto según el stock total
         product_data = data.model_dump()
 
-        if product_data["stock_total"] > 0:
+        if product_data["stock"] > 0:
             product_data["status"] = True
         else:
             product_data["status"] = False
 
-        # Calcular el precio neto a partir del precio de venta (IVA incluido)
-        product_data["price_neto"] = self.calculate_price_neto(
-            price_sale=product_data["price_sale"],
-        )
-
-        # Calcular el monto del IVA
-        product_data["tax_amount"] = self.calculate_tax_amount(amount=product_data["price_neto"])
+        # Calcular la información comercial del producto según si el precio de venta incluye IVA
+        if product_data["vat_included"]:
+            product_data["price_neto"] = self.calculate_price_neto(
+                price_sale=product_data["price_sale"],
+            )
+            product_data["tax_amount"] = product_data["price_sale"] - product_data["price_neto"]
+        else:
+            product_data["price_neto"] = product_data["price_sale"]
+            product_data["tax_amount"] = Decimal(value="0.0")
 
         # Inicializar el stock en mano, el stock de venta y exclusividad
-        product_data["stock_sale"] = product_data["stock_total"]
+        product_data["stock_sale"] = product_data["stock"]
         product_data["stock_hand"] = 0
 
         product = await self.__product_repo.create_product(data=product_data)

@@ -50,7 +50,7 @@ class WholesalerProductRepository(IWholesalerProductRepository):
         # Paginación y ordenamiento
         stmt = (
             select(WholesalerProduct)
-            .order_by(WholesalerProduct.date_joined.desc())
+            .order_by(WholesalerProduct.created_at.desc())
             .offset(offset)
             .limit(limit)
         )
@@ -81,7 +81,7 @@ class WholesalerProductRepository(IWholesalerProductRepository):
             select(WholesalerProduct)
             .where(WholesalerProduct.wholesaler_id == wholesaler_id)
             .where(WholesalerProduct.status == True)  # noqa: E712
-            .order_by(WholesalerProduct.date_joined.desc())
+            .order_by(WholesalerProduct.created_at.desc())
             .offset(offset)
             .limit(limit)
         )
