@@ -16,6 +16,7 @@ import schemas
 import sequences
 import triggers
 from alembic import context
+from alembic.runtime.migration import MigrationContext
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, pool, text
 from sqlalchemy.engine import Connection
@@ -56,6 +57,64 @@ def include_name(name: str | None, type_: Any, parent_names: Any) -> bool:
     return True
 
 
+def reorder_operations(context: MigrationContext, revision: Any, revision_directives: Any) -> None:
+    """Reordena las operaciones de migración para garantizar el orden correcto.
+
+    En upgrade:
+    1. DROP constraints/triggers (antes de eliminar columnas)
+    2. DROP columnas, ADD columnas, ALTER columnas
+    3. CREATE constraints/triggers (después de crear columnas)
+
+    En downgrade (orden inverso):
+    1. DROP constraints/triggers (antes de eliminar columnas)
+    2. DROP columnas, ADD columnas, ALTER columnas
+    3. CREATE constraints/triggers (después de crear columnas)
+
+    Este hook se ejecuta después de que todos los comparadores han generado las operaciones.
+    """
+
+    for migration_script in revision_directives:
+        # Reordenar upgrade
+        upgrade_ops = migration_script.upgrade_ops
+        drop_constraints_upgrade = []
+        create_constraints_upgrade = []
+        other_ops_upgrade = []
+
+        for op in upgrade_ops.ops:
+            op_type = op.__class__.__name__
+
+            if op_type in ("DropCheckConstraintOp", "DropTriggerOp"):
+                drop_constraints_upgrade.append(op)
+            elif op_type in ("CreateCheckConstraintOp", "CreateTriggerOp"):
+                create_constraints_upgrade.append(op)
+            else:
+                other_ops_upgrade.append(op)
+
+        # Reconstruir: DROP constraints → otras operaciones → CREATE constraints
+        upgrade_ops.ops = drop_constraints_upgrade + other_ops_upgrade + create_constraints_upgrade
+
+        # Reordenar downgrade (mismo orden lógico: DROP antes, CREATE después)
+        downgrade_ops = migration_script.downgrade_ops
+        drop_constraints_downgrade = []
+        create_constraints_downgrade = []
+        other_ops_downgrade = []
+
+        for op in downgrade_ops.ops:
+            op_type = op.__class__.__name__
+
+            if op_type in ("DropCheckConstraintOp", "DropTriggerOp"):
+                drop_constraints_downgrade.append(op)
+            elif op_type in ("CreateCheckConstraintOp", "CreateTriggerOp"):
+                create_constraints_downgrade.append(op)
+            else:
+                other_ops_downgrade.append(op)
+
+        # Reconstruir: DROP constraints → otras operaciones → CREATE constraints
+        downgrade_ops.ops = (
+            drop_constraints_downgrade + other_ops_downgrade + create_constraints_downgrade
+        )
+
+
 def get_database_url() -> str:
     """Obtiene la URL de la base de datos para Alembic."""
 
@@ -81,6 +140,7 @@ def run_migrations_offline() -> None:
         dialect_opts={"paramstyle": "named"},
         include_schemas=True,
         include_name=include_name,
+        process_revision_directives=reorder_operations,
     )
 
     with context.begin_transaction():
@@ -102,6 +162,7 @@ def run_migrations_online() -> None:
             target_metadata=target_metadata,
             include_schemas=True,
             include_name=include_name,
+            process_revision_directives=reorder_operations,
         )
 
         with context.begin_transaction():

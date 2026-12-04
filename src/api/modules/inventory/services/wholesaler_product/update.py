@@ -54,7 +54,6 @@ class UpdateService(FinancialCalculationsMixin):
         # Ajustamos la información comercial del producto según si el precio de venta incluye IVA
         vat_included: bool | None = product_data.get("vat_included")
         price_sale: Decimal | None = product_data.get("price_sale")
-        discount: Decimal | None = product_data.get("discount")
 
         if vat_included is None:
             pass
@@ -62,25 +61,11 @@ class UpdateService(FinancialCalculationsMixin):
             product_data["price_neto"] = self.calculate_price_neto(
                 price_sale=price_sale or product.price_sale,
             )
-            product_data["discount_amount"] = self.calculate_discount_amount(
-                amount=product_data["price_neto"],
-                discount=discount or product.discount,
-            )
-            product_data["price_neto"] = (
-                product_data["price_neto"] - product_data["discount_amount"]
-            )
             product_data["tax_amount"] = (
                 (price_sale or product.price_sale) - product_data["price_neto"]  # fmt: off
             )
         else:
             product_data["price_neto"] = price_sale or product.price_sale
-            product_data["discount_amount"] = self.calculate_discount_amount(
-                amount=product_data["price_neto"],
-                discount=discount or product.discount,
-            )
-            product_data["price_neto"] = (
-                product_data["price_neto"] - product_data["discount_amount"]
-            )
             product_data["tax_amount"] = Decimal(value="0.0")
 
         # Actualizar el producto en la base de datos

@@ -83,23 +83,9 @@ class CreateService(FinancialCalculationsMixin):
             product_data["price_neto"] = self.calculate_price_neto(
                 price_sale=product_data["price_sale"],
             )
-            product_data["discount_amount"] = self.calculate_discount_amount(
-                amount=product_data["price_neto"],
-                discount=product_data["discount"],
-            )
-            product_data["price_neto"] = (
-                product_data["price_neto"] - product_data["discount_amount"]
-            )
             product_data["tax_amount"] = product_data["price_sale"] - product_data["price_neto"]
         else:
             product_data["price_neto"] = product_data["price_sale"]
-            product_data["discount_amount"] = self.calculate_discount_amount(
-                amount=product_data["price_neto"],
-                discount=product_data["discount"],
-            )
-            product_data["price_neto"] = (
-                product_data["price_neto"] - product_data["discount_amount"]
-            )
             product_data["tax_amount"] = Decimal(value="0.0")
 
         return await self.__wholesaler_product_repo.create_product(

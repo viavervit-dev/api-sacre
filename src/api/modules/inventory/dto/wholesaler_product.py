@@ -88,24 +88,6 @@ class CreateWholesalerProductDTO(BaseModel):
             ]
         },
     )
-    discount: Decimal = Field(
-        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MIN_VALUE,
-        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_VALUE,
-        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_DIGITS,
-        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_DECIMAL_PLACES,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
-        examples=[Decimal(value="0.15")],
-        json_schema_extra={
-            "x-validation-errors": [
-                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
-                DTOValidationErrorMessages.VALUE_ERROR,
-                DTOValidationErrorMessages.LESS_THAN_EQUAL,
-                DTOValidationErrorMessages.MISSING,
-                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
-                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
-            ]
-        },
-    )
     vat_included: bool = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
         examples=[True, False],
@@ -197,24 +179,6 @@ class UpdateWholesalerProductDTO(BaseModel):
         },
         default=None,
     )
-    discount: Decimal | None = Field(
-        ge=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MIN_VALUE,
-        le=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_VALUE,
-        max_digits=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_DIGITS,
-        decimal_places=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_DECIMAL_PLACES,
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
-        examples=[Decimal(value="0.15")],
-        json_schema_extra={
-            "x-validation-errors": [
-                DTOValidationErrorMessages.GREATER_THAN_EQUAL,
-                DTOValidationErrorMessages.VALUE_ERROR,
-                DTOValidationErrorMessages.LESS_THAN_EQUAL,
-                DTOValidationErrorMessages.DECIMAL_MAX_PLACES,
-                DTOValidationErrorMessages.DECIMAL_MAX_DIGITS,
-            ]
-        },
-        default=None,
-    )
     vat_included: bool | None = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.VAT_INCLUDED,
         examples=[True, False],
@@ -262,16 +226,8 @@ class WholesalerProductAdminDTO(BaseModel):
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
         examples=[Decimal(value="10.50")],
     )
-    discount: Decimal = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
-        examples=[Decimal(value="0.15")],
-    )
     tax_amount: Decimal = Field(
         description=WHOLESALER_PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
-        examples=[Decimal(value="0.16")],
-    )
-    discount_amount: Decimal = Field(
-        description=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT_AMOUNT,
         examples=[Decimal(value="0.16")],
     )
     status: bool = Field(

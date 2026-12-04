@@ -27,12 +27,8 @@ PRICE_NETO_MAX_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MAX_VALUE
 PRICE_NETO_MIN_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_NETO_MIN_VALUE
 PRICE_SALE_MAX_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MAX_VALUE
 PRICE_SALE_MIN_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.PRICE_SALE_MIN_VALUE
-DISCOUNT_MAX_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_VALUE
-DISCOUNT_MIN_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MIN_VALUE
 TAX_AMOUNT_MAX_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_VALUE
 TAX_AMOUNT_MIN_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MIN_VALUE
-DISCOUNT_AMOUNT_MAX_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_AMOUNT_MAX_VALUE
-DISCOUNT_AMOUNT_MIN_VALUE = WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_AMOUNT_MIN_VALUE
 
 
 class WholesalerProduct(ModelBase):
@@ -60,16 +56,8 @@ class WholesalerProduct(ModelBase):
             name="price_sale_range",
         ),
         CheckConstraint(
-            sqltext=f"discount >= {DISCOUNT_MIN_VALUE} AND discount <= {DISCOUNT_MAX_VALUE}",
-            name="discount_range",
-        ),
-        CheckConstraint(
             sqltext=f"tax_amount >= {TAX_AMOUNT_MIN_VALUE} AND tax_amount <= {TAX_AMOUNT_MAX_VALUE}",
             name="tax_amount_range",
-        ),
-        CheckConstraint(
-            sqltext=f"discount_amount >= {DISCOUNT_AMOUNT_MIN_VALUE} AND discount_amount <= {DISCOUNT_AMOUNT_MAX_VALUE}",
-            name="discount_amount_range",
         ),
         {"schema": "inventory"},
     )
@@ -126,15 +114,6 @@ class WholesalerProduct(ModelBase):
         doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.PRICE_SALE,
         nullable=False,
     )
-    discount: Mapped[Decimal] = mapped_column(
-        Numeric(
-            precision=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_MAX_DIGITS,
-            scale=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_DECIMAL_PLACES,
-            asdecimal=True,
-        ),
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT,
-        nullable=False,
-    )
     tax_amount: Mapped[Decimal] = mapped_column(
         Numeric(
             precision=WHOLESALER_PRODUCT_CONSTANTS.Limits.TAX_AMOUNT_MAX_DIGITS,
@@ -142,15 +121,6 @@ class WholesalerProduct(ModelBase):
             asdecimal=True,
         ),
         doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.TAX_AMOUNT,
-        nullable=False,
-    )
-    discount_amount: Mapped[Decimal] = mapped_column(
-        Numeric(
-            precision=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_AMOUNT_MAX_DIGITS,
-            scale=WHOLESALER_PRODUCT_CONSTANTS.Limits.DISCOUNT_AMOUNT_DECIMAL_PLACES,
-            asdecimal=True,
-        ),
-        doc=WHOLESALER_PRODUCT_CONSTANTS.Docs.DISCOUNT_AMOUNT,
         nullable=False,
     )
     status: Mapped[bool] = mapped_column(

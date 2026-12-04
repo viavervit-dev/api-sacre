@@ -9,8 +9,6 @@ from sqlalchemy import UUID as SQLAlchemyUUID
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
-    Index,
-    Integer,
     Numeric,
     Sequence,
     String,
@@ -24,14 +22,12 @@ from src.api.modules.orders.constants.order import ORDER_CONSTANTS
 from src.api.settings.database import ModelBase
 
 # Constantes para validaciones de campos numéricos
-SUBTOTAL_MAX_VALUE = ORDER_CONSTANTS.Limits.SUBTOTAL_MAX_VALUE
-SUBTOTAL_MIN_VALUE = ORDER_CONSTANTS.Limits.SUBTOTAL_MIN_VALUE
-TAX_AMOUNT_MAX_VALUE = ORDER_CONSTANTS.Limits.TAX_AMOUNT_MAX_VALUE
-TAX_AMOUNT_MIN_VALUE = ORDER_CONSTANTS.Limits.TAX_AMOUNT_MIN_VALUE
-TOTAL_MAX_VALUE = ORDER_CONSTANTS.Limits.TOTAL_MAX_VALUE
+TOTAL_EXCLUDING_TAXES_MIN_VALUE = ORDER_CONSTANTS.Limits.TOTAL_EXCLUDING_TAXES_MIN_VALUE
+TOTAL_EXCLUDING_TAXES_MAX_VALUE = ORDER_CONSTANTS.Limits.TOTAL_EXCLUDING_TAXES_MAX_VALUE
+TOTAL_TAXES_MIN_VALUE = ORDER_CONSTANTS.Limits.TOTAL_TAXES_MIN_VALUE
+TOTAL_TAXES_MAX_VALUE = ORDER_CONSTANTS.Limits.TOTAL_TAXES_MAX_VALUE
 TOTAL_MIN_VALUE = ORDER_CONSTANTS.Limits.TOTAL_MIN_VALUE
-UNITS_MAX_VALUE = ORDER_CONSTANTS.Limits.UNITS_MAX_VALUE
-UNITS_MIN_VALUE = ORDER_CONSTANTS.Limits.UNITS_MIN_VALUE
+TOTAL_MAX_VALUE = ORDER_CONSTANTS.Limits.TOTAL_MAX_VALUE
 
 
 # Secuencia atómica para el número de ordenes de compra
@@ -48,26 +44,17 @@ class Order(ModelBase):
 
     __tablename__ = "orders"
     __table_args__ = (
-        Index(
-            "ix_orders_payment_data_created_at",
-            text(text="(payment_data ->> 'description')"),
-            "created_at",
+        CheckConstraint(
+            sqltext=f"total_excluding_taxes > {TOTAL_EXCLUDING_TAXES_MIN_VALUE} AND total_excluding_taxes <= {TOTAL_EXCLUDING_TAXES_MAX_VALUE}",
+            name="total_excluding_taxes_range",
         ),
         CheckConstraint(
-            sqltext=f"subtotal > {SUBTOTAL_MIN_VALUE} AND subtotal <= {SUBTOTAL_MAX_VALUE}",
-            name="subtotal_range",
+            sqltext=f"total_taxes >= {TOTAL_TAXES_MIN_VALUE} AND total_taxes <= {TOTAL_TAXES_MAX_VALUE}",
+            name="total_taxes_range",
         ),
         CheckConstraint(
             sqltext=f"total > {TOTAL_MIN_VALUE} AND total <= {TOTAL_MAX_VALUE}",
-            name="totals_range",
-        ),
-        CheckConstraint(
-            sqltext=f"tax_amount > {TAX_AMOUNT_MIN_VALUE} AND tax_amount <= {TAX_AMOUNT_MAX_VALUE}",
-            name="tax_amount_range",
-        ),
-        CheckConstraint(
-            sqltext=f"units > {UNITS_MIN_VALUE} AND units <= {UNITS_MAX_VALUE}",
-            name="units_range",
+            name="total_range",
         ),
         {"schema": "orders"},
     )
@@ -81,50 +68,48 @@ class Order(ModelBase):
     )
     idempotency_key: Mapped[UUID] = mapped_column(
         SQLAlchemyUUID(as_uuid=True),
-        doc=ORDER_CONSTANTS.Docs.IDEMPOTENCY_KEY_DESCRIPTION,
+        doc=ORDER_CONSTANTS.Docs.IDEMPOTENCY_KEY,
         unique=True,
         nullable=False,
         index=True,
     )
     order_number: Mapped[str] = mapped_column(
         String(length=15),
-        doc=ORDER_CONSTANTS.Docs.ORDER_NUMBER_DESCRIPTION,
+        doc=ORDER_CONSTANTS.Docs.ORDER_NUMBER,
         unique=True,
         nullable=False,
     )
-    customer_data: Mapped[dict[str, Any] | None] = mapped_column(
-        JSONB,
-        doc=ORDER_CONSTANTS.Docs.CUSTOMER_DATA_DESCRIPTION,
-        nullable=True,
-    )
-    product_data: Mapped[list[dict[str, Any]] | None] = mapped_column(
-        JSONB,
-        doc=ORDER_CONSTANTS.Docs.PRODUCT_DATA_DESCRIPTION,
-        nullable=True,
-    )
-    payment_data: Mapped[dict[str, Any]] = mapped_column(
-        JSONB,
-        doc=ORDER_CONSTANTS.Docs.PAYMENT_DATA_DESCRIPTION,
+    type: Mapped[str] = mapped_column(
+        String(length=40),
+        doc=ORDER_CONSTANTS.Docs.TYPE,
         nullable=False,
     )
-    status: Mapped[str] = mapped_column(
-        String(length=100),
-        doc=ORDER_CONSTANTS.Docs.STATUS_DESCRIPTION,
-        nullable=False,
-        index=True,
-    )
-    status_history: Mapped[dict[str, Any]] = mapped_column(
+    customer_data: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
-        doc=ORDER_CONSTANTS.Docs.STATUS_HISTORY_DESCRIPTION,
+        doc=ORDER_CONSTANTS.Docs.CUSTOMER_DATA,
         nullable=False,
     )
-    subtotal: Mapped[Decimal] = mapped_column(
+    items: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB,
+        doc=ORDER_CONSTANTS.Docs.ITEMS,
+        nullable=False,
+    )
+    total_excluding_taxes: Mapped[Decimal] = mapped_column(
         Numeric(
-            precision=ORDER_CONSTANTS.Limits.SUBTOTAL_MAX_DIGITS,
-            scale=ORDER_CONSTANTS.Limits.SUBTOTAL_DECIMAL_PLACES,
+            precision=ORDER_CONSTANTS.Limits.TOTAL_EXCLUDING_TAXES_MAX_DIGITS,
+            scale=ORDER_CONSTANTS.Limits.TOTAL_EXCLUDING_TAXES_DECIMAL_PLACES,
             asdecimal=True,
         ),
-        doc=ORDER_CONSTANTS.Docs.SUBTOTAL_DESCRIPTION,
+        doc=ORDER_CONSTANTS.Docs.TOTAL_EXCLUDING_TAXES,
+        nullable=False,
+    )
+    total_taxes: Mapped[Decimal] = mapped_column(
+        Numeric(
+            precision=ORDER_CONSTANTS.Limits.TOTAL_TAXES_MAX_DIGITS,
+            scale=ORDER_CONSTANTS.Limits.TOTAL_TAXES_DECIMAL_PLACES,
+            asdecimal=True,
+        ),
+        doc=ORDER_CONSTANTS.Docs.TOTAL_TAXES,
         nullable=False,
     )
     total: Mapped[Decimal] = mapped_column(
@@ -133,21 +118,18 @@ class Order(ModelBase):
             scale=ORDER_CONSTANTS.Limits.TOTAL_DECIMAL_PLACES,
             asdecimal=True,
         ),
-        doc=ORDER_CONSTANTS.Docs.TOTAL_DESCRIPTION,
+        doc=ORDER_CONSTANTS.Docs.TOTAL,
         nullable=False,
     )
-    tax_amount: Mapped[Decimal] = mapped_column(
-        Numeric(
-            precision=ORDER_CONSTANTS.Limits.TAX_AMOUNT_MAX_DIGITS,
-            scale=ORDER_CONSTANTS.Limits.TAX_AMOUNT_DECIMAL_PLACES,
-            asdecimal=True,
-        ),
-        doc=ORDER_CONSTANTS.Docs.TAX_AMOUNT_DESCRIPTION,
+    status: Mapped[str] = mapped_column(
+        String(length=100),
+        doc=ORDER_CONSTANTS.Docs.STATUS,
         nullable=False,
+        index=True,
     )
-    units: Mapped[int] = mapped_column(
-        Integer,
-        doc=ORDER_CONSTANTS.Docs.UNITS_DESCRIPTION,
+    status_history: Mapped[dict[str, Any]] = mapped_column(
+        JSONB,
+        doc=ORDER_CONSTANTS.Docs.STATUS_HISTORY,
         nullable=False,
     )
     created_at: Mapped[datetime] = mapped_column(

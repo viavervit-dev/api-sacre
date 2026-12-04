@@ -115,14 +115,12 @@ async def create_purchase_order_wholesaler(
         - Guarda el registro en la base de datos.
     """
 
-    order = await service.create(data=data, wholesaler_id=wholesaler_id)
-
-    if order.payment_data.link:
-        background_tasks.add_task(
-            notifier.send_order_payment_link,
-            order_data=order.model_dump(warnings=False),
-            payment_link=order.payment_data.link,
-        )
+    order, payment_link = await service.create(data=data, wholesaler_id=wholesaler_id)
+    background_tasks.add_task(
+        notifier.send_order_payment_link,
+        order_data=order.model_dump(warnings=False),
+        payment_link=payment_link,
+    )
 
     return Response(
         success=True,

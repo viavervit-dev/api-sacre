@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field
 
 from src.api.common.exceptions import DTOValidationErrorMessages
 from src.api.modules.orders.constants.calculations import DECIMAL_NUMBER_CONSTANTS
-from src.api.modules.orders.constants.order import ORDER_CONSTANTS
 
 
 class ReadDecimalNumberDTO(BaseModel):
@@ -44,7 +43,7 @@ class ListDecimalNumberDTO(BaseModel):
     ] = Field(
         min_length=DECIMAL_NUMBER_CONSTANTS.Limits.MIN_LENGTH,
         max_length=DECIMAL_NUMBER_CONSTANTS.Limits.MAX_LENGTH,
-        description=DECIMAL_NUMBER_CONSTANTS.Docs.LIST_DESCRIPTION,
+        description=DECIMAL_NUMBER_CONSTANTS.Docs.LIST,
         examples=[[Decimal(value="100.50"), Decimal(value="-10.50")]],
         json_schema_extra={
             "x-validation-errors": [
@@ -59,11 +58,11 @@ class AddPercentageDTO(BaseModel):
     """Esquema de entrada para validar el cálculo de incremento porcentual sobre un monto."""
 
     amount: Decimal = Field(
-        gt=ORDER_CONSTANTS.Limits.AMOUNT_MIN_VALUE,
-        le=ORDER_CONSTANTS.Limits.AMOUNT_MAX_VALUE,
-        max_digits=ORDER_CONSTANTS.Limits.AMOUNT_MAX_DIGITS,
-        decimal_places=ORDER_CONSTANTS.Limits.AMOUNT_DECIMAL_PLACES,
-        description=ORDER_CONSTANTS.Docs.AMOUNT_DESCRIPTION,
+        gt=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_MIN_VALUE,
+        le=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_MAX_VALUE,
+        max_digits=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_MAX_DIGITS,
+        decimal_places=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_DECIMAL_PLACES,
+        description=DECIMAL_NUMBER_CONSTANTS.Docs.AMOUNT,
         examples=[Decimal("10.50")],
         json_schema_extra={
             "x-validation-errors": [
@@ -77,11 +76,11 @@ class AddPercentageDTO(BaseModel):
         },
     )
     percentage: Decimal = Field(
-        gt=ORDER_CONSTANTS.Limits.PERCENTAGE_MIN_VALUE,
-        le=ORDER_CONSTANTS.Limits.PERCENTAGE_MAX_VALUE,
-        max_digits=ORDER_CONSTANTS.Limits.PERCENTAGE_MAX_DIGITS,
-        decimal_places=ORDER_CONSTANTS.Limits.PERCENTAGE_DECIMAL_PLACES,
-        description=ORDER_CONSTANTS.Docs.PERCENTAGE_DESCRIPTION,
+        gt=DECIMAL_NUMBER_CONSTANTS.Limits.PERCENTAGE_MIN_VALUE,
+        le=DECIMAL_NUMBER_CONSTANTS.Limits.PERCENTAGE_MAX_VALUE,
+        max_digits=DECIMAL_NUMBER_CONSTANTS.Limits.PERCENTAGE_MAX_DIGITS,
+        decimal_places=DECIMAL_NUMBER_CONSTANTS.Limits.PERCENTAGE_DECIMAL_PLACES,
+        description=DECIMAL_NUMBER_CONSTANTS.Docs.PERCENTAGE,
         examples=[Decimal("0.1500")],
         json_schema_extra={
             "x-validation-errors": [
@@ -100,11 +99,11 @@ class GetTaxAmountDTO(BaseModel):
     """Esquema de entrada para validar el monto base en el cálculo de impuestos."""
 
     amount: Decimal = Field(
-        gt=ORDER_CONSTANTS.Limits.AMOUNT_MIN_VALUE,
-        le=ORDER_CONSTANTS.Limits.AMOUNT_MAX_VALUE,
-        max_digits=ORDER_CONSTANTS.Limits.AMOUNT_MAX_DIGITS,
-        decimal_places=ORDER_CONSTANTS.Limits.AMOUNT_DECIMAL_PLACES,
-        description=ORDER_CONSTANTS.Docs.TAX_AMOUNT_DESCRIPTION,
+        gt=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_MIN_VALUE,
+        le=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_MAX_VALUE,
+        max_digits=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_MAX_DIGITS,
+        decimal_places=DECIMAL_NUMBER_CONSTANTS.Limits.AMOUNT_DECIMAL_PLACES,
+        description=DECIMAL_NUMBER_CONSTANTS.Docs.AMOUNT,
         examples=[Decimal("10.50")],
         json_schema_extra={
             "x-validation-errors": [

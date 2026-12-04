@@ -32,7 +32,7 @@ class OrderRepository(IOrderRepository):
         stmt = (
             select(Order)
             .options(
-                defer(Order.product_data),
+                defer(Order.items),
                 defer(Order.status_history),
             )
             .order_by(Order.created_at.desc())
@@ -73,14 +73,6 @@ class OrderRepository(IOrderRepository):
 
         return instance
 
-    async def update_payment_data(self, order: Order, payment_data: dict[str, Any]) -> Order:
-
-        # Se asigna un nuevo dict para que SQLAlchemy detecte el cambio en JSONB
-        order.payment_data = dict(payment_data)
-        await self.__db.commit()
-
-        return order
-
     async def cancel_order(self, order: Order, cancelled_at: str) -> Order:
 
         order.status = OrderStatus.CANCELLED.value
@@ -88,7 +80,18 @@ class OrderRepository(IOrderRepository):
             **order.status_history,
             OrderStatus.CANCELLED.value: cancelled_at,
         }
-        await self.__db.commit()
+        await self.__db.flush()
+
+        return order
+
+    async def add_status_event(self, order: Order, status: str, timestamp: str) -> Order:
+
+        order.status = status
+        order.status_history = {
+            **order.status_history,
+            status: timestamp,
+        }
+        await self.__db.flush()
 
         return order
 

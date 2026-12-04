@@ -23,18 +23,10 @@ class WholesalerProductConstants:
         PRICE_SALE_DECIMAL_PLACES: int = 2
         PRICE_SALE_MAX_VALUE: Decimal = Decimal(value="99999.99")
         PRICE_SALE_MIN_VALUE: Decimal = Decimal(value="0.00")
-        DISCOUNT_MAX_DIGITS: int = 5
-        DISCOUNT_DECIMAL_PLACES: int = 4
-        DISCOUNT_MAX_VALUE: Decimal = Decimal(value="0.99")
-        DISCOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
         TAX_AMOUNT_MAX_DIGITS: int = 7
         TAX_AMOUNT_DECIMAL_PLACES: int = 2
         TAX_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
         TAX_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
-        DISCOUNT_AMOUNT_MAX_DIGITS: int = 7
-        DISCOUNT_AMOUNT_DECIMAL_PLACES: int = 2
-        DISCOUNT_AMOUNT_MAX_VALUE: Decimal = Decimal(value="99999.99")
-        DISCOUNT_AMOUNT_MIN_VALUE: Decimal = Decimal(value="0.0")
 
     class Docs:
         """
@@ -48,9 +40,7 @@ class WholesalerProductConstants:
         STATUS: str = "Estado del producto."
         PRICE_NETO: str = "Precio neto del producto (sin IVA)."
         PRICE_SALE: str = "Precio de venta del producto (con IVA)."
-        DISCOUNT: str = "Monto de descuento aplicado."
         TAX_AMOUNT: str = "Monto total de impuestos aplicados."
-        DISCOUNT_AMOUNT: str = "Monto de descuento aplicado."
         VAT_INCLUDED: str = "Indica si el precio de un producto incluye IVA."
 
     class Errors:

@@ -2,6 +2,8 @@
 
 # ruff: noqa: E501
 # ruff: noqa: W291
+# ruff: noqa: SIM102
+# ruff: noqa: B007
 
 from typing import Any, cast
 
@@ -13,14 +15,13 @@ from sqlalchemy import inspect, text
 
 
 def reorder_triggers_hook(revision_file: str) -> None:
-    """Reorganiza una migración para que los triggers estén en el orden correcto.
+    """
+    Reorganiza una migración para que los triggers estén en el orden correcto.
 
     En upgrade(): los triggers van al final (después de crear tablas).
     En downgrade(): los triggers van al principio (antes de eliminar tablas).
-
-    Args:
-        revision_file: Ruta al archivo de migración generado por Alembic.
     """
+
     with open(revision_file) as f:
         lines = f.readlines()
 
@@ -40,7 +41,7 @@ def reorder_triggers_hook(revision_file: str) -> None:
             if line.strip() and not line.startswith(" ") and not line.startswith("\t"):
                 downgrade_end = i
                 break
-    
+
     if downgrade_end is None:
         downgrade_end = len(lines)
 
@@ -49,7 +50,7 @@ def reorder_triggers_hook(revision_file: str) -> None:
 
     # Procesar sección upgrade: triggers al final
     _process_section(lines, upgrade_start + 1, upgrade_end, is_upgrade=True)
-    
+
     # Procesar sección downgrade si existe: triggers al principio
     if downgrade_start is not None:
         _process_section(lines, downgrade_start + 1, downgrade_end, is_upgrade=False)
@@ -59,12 +60,13 @@ def reorder_triggers_hook(revision_file: str) -> None:
 
 
 def _process_section(lines: list[str], start: int, end: int, is_upgrade: bool = True) -> None:
-    """Procesa una sección (upgrade o downgrade) reorganizando triggers.
-    
+    """
+    Procesa una sección (upgrade o downgrade) reorganizando triggers.
+
     En upgrade: los triggers van al final (después de las tablas).
     En downgrade: los triggers van al principio (antes de las tablas).
     """
-    
+
     # Separar operaciones, manejando triggers multilinea
     trigger_blocks = []
     other_lines = []
@@ -88,9 +90,10 @@ def _process_section(lines: list[str], start: int, end: int, is_upgrade: bool = 
                 trigger_blocks.append(current_block)
             in_trigger = True
             current_block = [line]
-            
+
             # Verificar si esta misma línea también termina el trigger (trigger de una sola línea)
             stripped = line.strip()
+
             if stripped.endswith(")"):
                 # Trigger de una sola línea, agregar type: ignore
                 current_block[0] = line.rstrip() + "  # type: ignore[attr-defined]\n"
@@ -102,10 +105,14 @@ def _process_section(lines: list[str], start: int, end: int, is_upgrade: bool = 
             current_block.append(line)
             # Detectar fin de trigger (línea que termina con ))
             stripped = line.strip()
+
             if stripped.endswith(")"):
                 # Trigger multilinea completado, agregar type: ignore en la primera línea
                 if "# type: ignore" not in current_block[0]:
-                    current_block[0] = current_block[0].rstrip() + "  # type: ignore[attr-defined]\n"
+                    current_block[0] = (
+                        current_block[0].rstrip() + "  # type: ignore[attr-defined]\n"
+                    )
+
                 trigger_blocks.append(current_block)
                 current_block = []
                 in_trigger = False
@@ -118,28 +125,33 @@ def _process_section(lines: list[str], start: int, end: int, is_upgrade: bool = 
 
     # Reconstruir la sección según el tipo
     new_section: list[str] = []
-    
+
     # Separar el comentario de fin de other_lines
     end_comment = None
     other_lines_without_end = []
+
     for idx, line in other_lines:
         if "# ### end Alembic commands ###" in line:
             end_comment = line
         else:
             other_lines_without_end.append(line)
-    
+
     if is_upgrade:
         # En upgrade: otras operaciones primero, triggers al final, luego comentario de fin
         new_section.extend(other_lines_without_end)
+
         for block in trigger_blocks:
             new_section.extend(block)
+
         if end_comment:
             new_section.append(end_comment)
     else:
         # En downgrade: triggers primero, otras operaciones después, luego comentario de fin
         for block in trigger_blocks:
             new_section.extend(block)
+
         new_section.extend(other_lines_without_end)
+
         if end_comment:
             new_section.append(end_comment)
 
@@ -279,16 +291,23 @@ def drop_trigger_impl(operations: Operations, operation: DropTriggerOp) -> None:
 def render_create_trigger(autogen_context: AutogenContext, op: CreateTriggerOp) -> str:
     """Renderiza la operación de creación de trigger en el archivo de migración."""
 
-    schema_arg = f', schema="{op.schema}"' if op.schema else ""
-    return f'op.create_trigger("{op.trigger_name}", "{op.table_name}"{schema_arg})'
+    schema_prefix = f'"{op.schema}".' if op.schema else ""
+    full_table_name = f'{schema_prefix}"{op.table_name}"'
+
+    return (
+        f"op.execute('CREATE TRIGGER {op.trigger_name} BEFORE UPDATE ON {full_table_name} "
+        f"FOR EACH ROW EXECUTE FUNCTION {op.function_name}()')"
+    )
 
 
 @renderers.dispatch_for(target=DropTriggerOp)
 def render_drop_trigger(autogen_context: AutogenContext, op: DropTriggerOp) -> str:
     """Renderiza la operación de eliminación de trigger en el archivo de migración."""
 
-    schema_arg = f', schema="{op.schema}"' if op.schema else ""
-    return f'op.drop_trigger("{op.trigger_name}", "{op.table_name}"{schema_arg})'
+    schema_prefix = f'"{op.schema}".' if op.schema else ""
+    full_table_name = f'{schema_prefix}"{op.table_name}"'
+
+    return f"op.execute('DROP TRIGGER IF EXISTS {op.trigger_name} ON {full_table_name}')"
 
 
 def _table_has_updated_at_trigger(conn: Any, schema: str | None, table_name: str) -> bool:

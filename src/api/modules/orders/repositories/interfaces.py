@@ -28,18 +28,14 @@ class IOrderRepository(ABC):
         pass
 
     @abstractmethod
-    async def update_payment_data(
-        self,
-        order: Order,
-        payment_data: dict[str, Any],
-    ) -> Order:
-        """Actualiza los datos de pago de una orden y confirma la transacción."""
+    async def cancel_order(self, order: Order, cancelled_at: str) -> Order:
+        """Marca una orden como cancelada y confirma la transacción."""
 
         pass
 
     @abstractmethod
-    async def cancel_order(self, order: Order, cancelled_at: str) -> Order:
-        """Marca una orden como cancelada y confirma la transacción."""
+    async def add_status_event(self, order: Order, status: str, timestamp: str) -> Order:
+        """Agrega un evento al historial de estados y actualiza el estado actual de la orden."""
 
         pass
 

@@ -142,8 +142,11 @@ def render_create_check_constraint(
 ) -> str:
     """Renderiza la operación de creación de CheckConstraint en el archivo de migración."""
 
-    schema_arg = f', schema="{op.schema}"' if op.schema else ""
-    return f'op.create_check_constraint("{op.constraint_name}", "{op.table_name}", "{op.condition}"{schema_arg})'
+    schema_prefix = f'"{op.schema}".' if op.schema else ""
+    return (
+        f'op.execute(\'ALTER TABLE {schema_prefix}"{op.table_name}" '
+        f'ADD CONSTRAINT "{op.constraint_name}" CHECK ({op.condition})\')'
+    )
 
 
 @renderers.dispatch_for(target=DropCheckConstraintOp)
@@ -152,9 +155,10 @@ def render_drop_check_constraint(
 ) -> str:
     """Renderiza la operación de eliminación de CheckConstraint en el archivo de migración."""
 
-    schema_arg = f', schema="{op.schema}"' if op.schema else ""
+    schema_prefix = f'"{op.schema}".' if op.schema else ""
     return (
-        f'op.drop_constraint("{op.constraint_name}", "{op.table_name}", type_="check"{schema_arg})'
+        f'op.execute(\'ALTER TABLE {schema_prefix}"{op.table_name}" '
+        f'DROP CONSTRAINT "{op.constraint_name}"\')'
     )
 
 
